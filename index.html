@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和道具箱 ─ くらしの小道具帖</title>
+<style>
+:root{
+  --ai:#1b3a5c;
+  --ai-d:#122840;
+  --shu:#c1543a;
+  --kin:#b08d57;
+  --kinari:#f6f1e6;
+  --washi:#fffdf6;
+  --sumi:#2b2b2b;
+  --usu:#d9d0bd;
+  --matsu:#5d7a63;
+  --mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --gothic:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--gothic);
+  color:var(--sumi);
+  background-color:var(--kinari);
+  background-image:
+    repeating-linear-gradient(45deg,rgba(27,58,92,.035) 0 9px,transparent 9px 18px),
+    repeating-linear-gradient(-45deg,rgba(27,58,92,.035) 0 9px,transparent 9px 18px);
+  line-height:1.7;
+  -webkit-text-size-adjust:100%;
+}
+
+/* ===== ヘッダー（暖簾） ===== */
+.head{
+  position:relative;
+  background:var(--ai);
+  background-image:
+    repeating-linear-gradient(60deg,rgba(255,255,255,.05) 0 1px,transparent 1px 15px),
+    repeating-linear-gradient(-60deg,rgba(255,255,255,.05) 0 1px,transparent 1px 15px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 15px);
+  color:#fdfaf2;
+  padding:14px 20px 12px;
+}
+.head-inner{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mark{
+  width:44px;height:44px;flex:0 0 auto;border-radius:3px;
+  background:var(--shu);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mincho);font-size:22px;
+  box-shadow:0 2px 0 rgba(0,0,0,.25) inset;
+}
+.title{margin:0;font-family:var(--mincho);font-size:22px;letter-spacing:.22em;font-weight:600}
+.subtitle{margin:2px 0 0;font-size:11.5px;letter-spacing:.18em;color:#c9d6e4}
+.head-btns{margin-left:auto;display:flex;gap:8px}
+.ghost{
+  background:transparent;border:1px solid rgba(255,255,255,.55);color:#fdfaf2;
+  padding:8px 14px;border-radius:3px;font:inherit;font-size:13px;cursor:pointer;
+  letter-spacing:.08em;transition:.2s;
+}
+.ghost:hover{background:rgba(255,255,255,.14)}
+.fringe{
+  height:13px;background:var(--ai);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 52px,transparent 52px 58px);
+  mask:repeating-linear-gradient(90deg,#000 0 52px,transparent 52px 58px);
+}
+.gold-line{height:2px;background:linear-gradient(90deg,transparent,var(--kin),transparent)}
+
+/* ===== 検索・タブ ===== */
+.controls{max-width:1040px;margin:0 auto;padding:14px 20px 0}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap input{
+  width:100%;padding:10px 14px 10px 40px;font:inherit;
+  border:1px solid var(--usu);border-radius:3px;background:var(--washi);
+}
+.search-wrap::before{
+  content:"探";position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-family:var(--mincho);color:var(--kin);font-size:15px;pointer-events:none;
+}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;border-bottom:2px solid var(--usu)}
+.tabs button{
+  flex:0 0 auto;background:none;border:none;font:inherit;font-size:14px;
+  padding:9px 14px;color:#7b7466;cursor:pointer;white-space:nowrap;
+  border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:.06em;
+}
+.tabs button.on{color:var(--ai);font-weight:700;border-color:var(--shu)}
+.tabs button:hover{color:var(--ai)}
+
+/* ===== 道具カード ===== */
+main{max-width:1040px;margin:0 auto;padding:16px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{
+  position:relative;text-align:left;cursor:pointer;
+  background:var(--washi);border:1px solid var(--usu);border-radius:3px;
+  padding:14px 14px 14px 58px;font:inherit;color:inherit;
+  box-shadow:0 1px 0 rgba(0,0,0,.04);transition:.18s;
+}
+.card:hover,.card:focus-visible{
+  transform:translateY(-3px);border-color:var(--kin);
+  box-shadow:0 10px 22px rgba(27,58,92,.13);outline:none;
+}
+.card .han{
+  position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:3px;
+  background:var(--shu);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mincho);font-size:18px;
+}
+.card h3{margin:0 0 2px;font-family:var(--mincho);font-size:15px;letter-spacing:.06em;color:var(--ai)}
+.card p{margin:0;font-size:11.5px;color:#7d7566;line-height:1.5}
+.empty{text-align:center;color:#8d8677;padding:50px 10px;font-family:var(--mincho)}
+
+/* ===== ポップアップ ===== */
+.overlay{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(16,22,32,.55);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.overlay.open{opacity:1;pointer-events:auto}
+.panel{
+  width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column;
+  background:var(--washi);border:1px solid var(--kin);border-radius:4px;
+  box-shadow:0 26px 60px rgba(0,0,0,.4);
+  transform:translateY(16px) scaleX(.96);opacity:.4;
+  transition:transform .28s cubic-bezier(.2,.85,.3,1),opacity .28s;
+}
+.overlay.open .panel{transform:none;opacity:1}
+.panel-head{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  background:var(--ai);color:#fdfaf2;border-bottom:2px solid var(--kin);
+}
+.panel-head .han{
+  width:34px;height:34px;flex:0 0 auto;background:var(--shu);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mincho);font-size:18px;
+}
+.panel-head h2{margin:0;font-family:var(--mincho);font-size:17px;letter-spacing:.12em;font-weight:600}
+.panel-head small{display:block;font-size:11px;color:#c2d0de;letter-spacing:.06em}
+.x{
+  margin-left:auto;flex:0 0 auto;width:34px;height:34px;border-radius:3px;cursor:pointer;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;
+  font-family:var(--mincho);font-size:15px;
+}
+.x:hover{background:var(--shu);border-color:var(--shu)}
+.panel-body{padding:18px;overflow:auto;background-image:radial-gradient(rgba(176,141,87,.07) 1px,transparent 1px);background-size:16px 16px}
+
+/* ===== 共通部品 ===== */
+.fld{margin-bottom:10px}
+.fld>label{display:block;font-size:12px;font-weight:700;color:var(--ai);letter-spacing:.1em;margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{
+  width:100%;padding:7px 10px;font:inherit;color:var(--sumi);
+  border:1px solid var(--usu);border-radius:3px;background:#fffef9;
+}
+textarea{resize:vertical;line-height:1.7}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(27,58,92,.22);outline-offset:1px;border-color:var(--ai)}
+.btn{
+  padding:9px 16px;font:inherit;font-size:14px;cursor:pointer;letter-spacing:.06em;
+  background:#fff;border:1px solid var(--usu);border-radius:3px;color:var(--ai);transition:.15s;
+}
+.btn:hover{border-color:var(--kin);background:#fffaf0}
+.btn.pri{background:var(--ai);border-color:var(--ai);color:#fff}
+.btn.pri:hover{background:var(--ai-d)}
+.btn.acc{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.acc:hover{filter:brightness(.92)}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.btn:disabled{opacity:0.5;cursor:not-allowed;pointer-events:none;}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.out{
+  background:linear-gradient(#fcf8ee,#f6f1e3);border:1px solid var(--usu);
+  border-left:4px solid var(--shu);border-radius:3px;padding:12px 14px;margin-top:4px;
+}
+.big{font-family:var(--mincho);font-size:27px;line-height:1.3;color:var(--ai)}
+.big small{font-size:13px;color:#7d7566;font-family:var(--gothic)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--usu);font-size:14px}
+.kv:last-child{border-bottom:none}
+.kv span:first-child{color:#7d7566;font-size:13px}
+.kv span:last-child{font-family:var(--mincho);color:var(--ai);font-size:16px}
+.note{font-size:11.5px;color:#8d8677;margin-top:8px;line-height:1.6}
+.subtabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--usu);margin-bottom:16px}
+.subtabs button{
+  flex:0 0 auto;background:none;border:none;font:inherit;font-size:13px;padding:8px 12px;
+  color:#8d8677;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;
+}
+.subtabs button.on{color:var(--ai);font-weight:700;border-color:var(--shu)}
+.pane{display:none}
+.pane.on{display:block;animation:fade .22s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hr{height:1px;background:var(--usu);margin:16px 0;border:none}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12.5px;
+  background:#fff;border:1px solid var(--usu);border-radius:20px;cursor:pointer;
+}
+.chip:hover{border-color:var(--kin);background:#fffaf0}
+.mono{font-family:"SFMono-Regular",Consolas,"Courier New",monospace;font-size:13px;word-break:break-all}
+
+/* */
+/* 個別 */
+.unit-list{max-height:280px;overflow:auto;border:1px solid var(--usu);border-radius:3px;background:#fffef9}
+.unit-list .kv{padding:8px 12px;margin:0}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.calc-keys button{
+  padding:14px 0;font-family:var(--mincho);font-size:19px;background:#fff;
+  border:1px solid var(--usu);border-radius:3px;cursor:pointer;color:var(--ai);
+}
+.calc-keys button:active{background:#f2ece0}
+.calc-keys button.op{background:#eef2f6;color:var(--ai)}
+.calc-keys button.eq{background:var(--ai);color:#fff;border-color:var(--ai)}
+.calc-keys button.cl{background:#f7ece9;color:var(--shu)}
+.calc-disp{
+  text-align:right;padding:14px;background:#f8f4e9;border:1px solid var(--usu);
+  border-radius:3px;font-family:var(--mincho);font-size:30px;overflow:hidden;
+  margin-bottom:10px;min-height:62px;word-break:break-all;
+}
+.calc-sub{font-size:12px;color:#8d8677;text-align:right;min-height:18px;font-family:var(--gothic)}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.swatch{border:1px solid var(--usu);border-radius:3px;overflow:hidden;cursor:pointer;background:#fff;padding:0}
+.swatch i{display:block;height:52px}
+.swatch b{display:block;font-family:var(--mincho);font-size:12.5px;padding:5px 4px 0;color:var(--sumi)}
+.swatch em{display:block;font-size:10px;color:#8d8677;font-style:normal;padding:0 4px 6px}
+.time-disp{
+  font-family:var(--mincho);font-size:44px;text-align:center;color:var(--ai);
+  background:#f8f4e9;border:1px solid var(--usu);border-radius:3px;padding:16px 8px;letter-spacing:.04em;
+}
+.time-disp.alarm{background:var(--shu);color:#fff;border-color:var(--shu)}
+.laps{max-height:150px;overflow:auto;margin-top:12px;font-size:13px}
+.todo{list-style:none;padding:0;margin:0}
+.todo li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--usu)}
+.todo li.done label{color:#a49c8c;text-decoration:line-through}
+.todo li label{flex:1;cursor:pointer;font-size:14px}
+.todo input[type=checkbox]{width:18px;height:18px;accent-color:var(--matsu);flex:0 0 auto}
+.del{background:none;border:none;color:#b9b0a0;cursor:pointer;font-size:15px;font-family:var(--mincho)}
+.del:hover{color:var(--shu)}
+.pw{display:flex;align-items:center;gap:8px;background:#fffef9;border:1px solid var(--usu);border-radius:3px;padding:9px 11px;margin-bottom:7px}
+.pw .mono{flex:1}
+.omikuji{
+  text-align:center;padding:22px 14px;border:2px solid var(--ai);border-radius:4px;
+  background:linear-gradient(#fffdf6,#f7f2e6);
+}
+.omikuji .fortune{font-family:var(--mincho);font-size:44px;color:var(--shu);letter-spacing:.1em}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.dice span{
+  width:54px;height:54px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--usu);border-radius:6px;background:#fff;
+  font-family:var(--mincho);font-size:24px;color:var(--ai);box-shadow:0 2px 0 var(--usu);
+}
+.bar{height:8px;background:#eee7d8;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--matsu);transition:.3s}
+
+/* --- WBジェネレーター用 --- */
+.wb-list{max-height:220px;overflow-y:auto;border:1px solid var(--usu);background:#fffef9;border-radius:3px}
+.wb-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px dashed var(--usu);font-size:13px;transition:.15s}
+.wb-item:last-child{border-bottom:none}
+.wb-item:hover{background:#f6f1e6}
+.wb-item.active{background:#eef2f6;border-left:3px solid var(--ai)}
+.wb-drop{border:2px dashed var(--usu);background:var(--washi);padding:24px;text-align:center;border-radius:4px;transition:.2s;cursor:pointer;position:relative}
+.wb-drop:hover{border-color:var(--kin);background:#fffaf0}
+.wb-drop.dragover{background:#eef2f6;border-color:var(--ai)}
+.wb-preview{background:#2b2b2b;color:#a8c7fa;padding:12px;font-family:"SFMono-Regular",Consolas,"Courier New",monospace;font-size:12px;height:200px;overflow-y:auto;border-radius:4px;white-space:pre-wrap;word-break:break-all;border:2px solid #444}
+.wb-preview-hl{color:#fdfaf2}
+
+/* トースト */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:80;
+  background:var(--ai);color:#fff;padding:11px 22px;border-radius:3px;font-size:13.5px;
+  letter-spacing:.08em;border-left:4px solid var(--shu);opacity:0;pointer-events:none;transition:.25s;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{
+  text-align:center;font-size:11.5px;color:#8d8677;padding:20px;
+  border-top:1px solid var(--usu);letter-spacing:.1em;font-family:var(--mincho);
+}
+@media(max-width:768px){
+  .overlay{padding:10px}
+  .panel{max-height:96vh}
+}
+@media(max-width:520px){
+  .overlay{padding:6px}
+  .panel{max-height:98vh}
+  .title{font-size:20px}
+  .g2,.g3{grid-template-columns:1fr;gap:8px}
+  .panel-body{padding:12px}
+  .big{font-size:23px}
+  .time-disp{font-size:34px}
+}
+</style>
+</head>
+<body>
+
+<header class="head">
+  <div class="head-inner">
+    <div class="mark">和</div>
+    <div>
+      <h1 class="title">和道具箱</h1>
+      <p class="subtitle">くらしの小道具帖 ─ 十六の便利道具</p>
+    </div>
+    <div class="head-btns">
+      <button class="ghost" id="helpBtn">使い方</button>
+    </div>
+  </div>
+</header>
+<div class="fringe"></div>
+<div class="gold-line"></div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="道具を探す（例：単位、世界書、色…）" autocomplete="off">
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">— 該当する道具は見つかりませんでした —</div>
+</main>
+
+<footer>和道具箱 ／ すべての処理はこの端末の中だけで行われます</footer>
+
+<div class="overlay" id="overlay">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="panel-head">
+      <div class="han" id="pIcon">和</div>
+      <div>
+        <h2 id="pTitle">道具</h2>
+        <small id="pDesc"></small>
+      </div>
+      <button class="x" id="pClose" aria-label="閉じる">閉</button>
+    </div>
+    <div class="panel-body" id="pBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 共通ユーティリティ ============ */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const toastEl=$('#toast');
+let toastTimer=null;
+function toast(msg){
+  toastEl.textContent=msg;toastEl.classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),1800);
+}
+function copyText(t){
+  const done=()=>toast('写しました：'+(t.length>18?t.slice(0,18)+'…':t));
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallback());
+  }else fallback();
+  function fallback(){
+    const ta=document.createElement('textarea');
+    ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){toast('写せませんでした');}
+    document.body.removeChild(ta);
+  }
+}
+function fmt(n){
+  if(n===null||n===undefined||!isFinite(n))return '—';
+  const a=Math.abs(n);
+  if(a!==0&&(a<1e-4||a>=1e10))return n.toExponential(4);
+  const d=a>=1000?2:(a>=1?4:6);
+  return Number(n.toFixed(d)).toLocaleString('ja-JP',{maximumFractionDigits:d});
+}
+function yen(n){return Math.round(n).toLocaleString('ja-JP')+'円';}
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+function setupSubtabs(root){
+  const tabs=$$('.subtabs button',root);
+  tabs.forEach(b=>b.addEventListener('click',()=>{
+    tabs.forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    $$('.pane',root).forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.pane));
+  }));
+}
+function beep(times){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    const ac=new C();let t=ac.currentTime;
+    for(let i=0;i<(times||3);i++){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=880;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.4);
+      t+=0.5;
+    }
+  }catch(e){}
+}
+
+/* ============ 道具の定義 ============ */
+const TOOLS=[
+/* */
+/* ---- 1 文字数かぞえ ---- */
+{
+ id:'count',icon:'数',name:'文字数かぞえ',cat:'文字',tags:'もじ 文字数 カウント 行数 原稿',
+ desc:'文字・行・単語をかぞえる',
+ html:`
+  <div class="row" style="margin-bottom:12px;gap:12px;align-items:stretch">
+    <!-- 左側 (入力・設定) -->
+    <div style="flex: 3 1 340px; min-width: 0; display:flex; flex-direction:column;">
+      <div class="wb-drop" id="wbDrop" style="padding:16px;margin-bottom:12px">
+  <div class="g2">
+    <div class="out"><div class="big" id="cAll">0<small> 文字</small></div><div class="note">空白・改行を含む</div></div>
+    <div class="out"><div class="big" id="cNoSp">0<small> 文字</small></div><div class="note">空白・改行を除く</div></div>
+  </div>
+  <div style="margin-top:12px" class="out">
+    <div class="kv"><span>行数</span><span id="cLine">0</span></div>
+    <div class="kv"><span>段落数（空行区切り）</span><span id="cPara">0</span></div>
+    <div class="kv"><span>単語数（英数）</span><span id="cWord">0</span></div>
+    <div class="kv"><span>全角換算</span><span id="cZen">0</span></div>
+    <div class="kv"><span>四百字詰原稿用紙</span><span id="cGen">0 枚</span></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn sm" id="cCopy">文章を写す</button>
+    <button class="btn sm" id="cClear">白紙に戻す</button>
+  </div>`,
+ init(root){
+   const t=$('#cTxt',root);
+   const upd=()=>{
+     const v=t.value;
+     $('#cAll',root).innerHTML=v.length.toLocaleString()+'<small> 文字</small>';
+     $('#cNoSp',root).innerHTML=v.replace(/\s/g,'').length.toLocaleString()+'<small> 文字</small>';
+     $('#cLine',root).textContent=(v===''?0:v.split(/\r\n|\r|\n/).length).toLocaleString();
+     $('#cPara',root).textContent=v.split(/\n\s*\n/).filter(s=>s.trim()!=='').length.toLocaleString();
+     $('#cWord',root).textContent=(v.match(/[A-Za-z0-9]+/g)||[]).length.toLocaleString();
+     let zen=0;
+     for(const ch of v){zen+= /[\x20-\x7E\uFF61-\uFF9F]/.test(ch)?0.5:1;}
+     $('#cZen',root).textContent=zen.toLocaleString();
+     $('#cGen',root).textContent=Math.ceil(v.replace(/\s/g,'').length/400)+' 枚';
+   };
+   t.addEventListener('input',upd);upd();t.focus();
+   $('#cCopy',root).onclick=()=>t.value?copyText(t.value):toast('文章がありません');
+   $('#cClear',root).onclick=()=>{t.value='';upd();t.focus();};
+ }
+},
+/* ---- 2 変換所 ---- */
+{
+ id:'conv',icon:'換',name:'文字変換所',cat:'文字',tags:'base64 url エンコード 全角 半角 かな カナ 大文字',
+ desc:'符号化・かな・全角半角の変換',
+ html:`
+  <div class="fld"><label>もとの文字列</label><textarea id="vIn" rows="4" placeholder="変換したい文字を入れてください"></textarea></div>
+  <div class="subtabs">
+    <button class="on" data-pane="b64">符号化</button>
+    <button data-pane="kana">かな・カナ</button>
+    <button data-pane="width">全角・半角</button>
+    <button data-pane="case">英字</button>
+  </div>
+  <div class="pane on" data-pane="b64">
+    <div class="row"><button class="btn sm pri" data-do="b64e">Base64に</button><button class="btn sm" data-do="b64d">Base64から</button>
+    <button class="btn sm pri" data-do="urle">URL符号化</button><button class="btn sm" data-do="urld">URL復号</button></div>
+  </div>
+  <div class="pane" data-pane="kana">
+    <div class="row"><button class="btn sm pri" data-do="kata">カタカナに</button><button class="btn sm pri" data-do="hira">ひらがなに</button></div>
+  </div>
+  <div class="pane" data-pane="width">
+    <div class="row"><button class="btn sm pri" data-do="han">半角に</button><button class="btn sm pri" data-do="zen">全角に</button></div>
+  </div>
+  <div class="pane" data-pane="case">
+    <div class="row"><button class="btn sm pri" data-do="up">大文字</button><button class="btn sm pri" data-do="low">小文字</button>
+    <button class="btn sm" data-do="cap">語頭大文字</button><button class="btn sm" data-do="trim">余白除去</button></div>
+  </div>
+  <div class="fld" style="margin-top:14px">
+    <label>変換の結果</label>
+    <textarea id="vOut" rows="4" readonly placeholder="ここに結果が出ます"></textarea>
+  </div>
+  <div class="row"><button class="btn sm acc" id="vCopy">結果を写す</button><button class="btn sm" id="vSwap">結果を上へ移す</button></div>`,
+ init(root){
+   setupSubtabs(root);
+   const I=$('#vIn',root),O=$('#vOut',root);
+   const b64e=s=>{const b=new TextEncoder().encode(s);let x='';b.forEach(v=>x+=String.fromCharCode(v));return btoa(x);};
+   const b64d=s=>{const bin=atob(s.trim());return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));};
+   const zenMap=(s,toHan)=>toHan
+     ? s.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ')
+     : s.replace(/[\x21-\x7E]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'\u3000');
+   const acts={
+     b64e:s=>b64e(s),b64d:s=>b64d(s),
+     urle:s=>encodeURIComponent(s),urld:s=>decodeURIComponent(s),
+     kata:s=>s.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)),
+     hira:s=>s.replace(/[\u30A1-\u30F6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)),
+     han:s=>zenMap(s,true),zen:s=>zenMap(s,false),
+     up:s=>s.toUpperCase(),low:s=>s.toLowerCase(),
+     cap:s=>s.replace(/\b[a-z]/g,c=>c.toUpperCase()),
+     trim:s=>s.split(/\n/).map(l=>l.trim()).join('\n').replace(/[ \t]+/g,' ')
+   };
+   $$('button[data-do]',root).forEach(b=>b.onclick=()=>{
+     if(!I.value){toast('もとの文字列を入れてください');return;}
+     try{O.value=acts[b.dataset.do](I.value);}catch(e){O.value='';toast('変換できませんでした');}
+   });
+   $('#vCopy',root).onclick=()=>O.value?copyText(O.value):toast('結果がありません');
+   $('#vSwap',root).onclick=()=>{if(O.value){I.value=O.value;O.value='';}};
+   I.focus();
+ }
+},
+/* ---- 3 覚書帖 ---- */
+{
+ id:'todo',icon:'覚',name:'覚書帖',cat:'文字',tags:'メモ todo やること 覚書 リスト',
+ desc:'やることを書き留める（自動保存）',
+ html:`
+  <div class="row" style="margin-bottom:12px">
+    <input type="text" id="tIn" placeholder="やることを書いて［加］を押す" style="flex:1;min-width:150px">
+    <button class="btn pri" id="tAdd">加</button>
+  </div>
+  <div class="out" style="border-left-color:var(--matsu)">
+    <div class="kv"><span>のこり</span><span id="tLeft">0 件</span></div>
+    <div class="bar"><i id="tBar" style="width:0%"></i></div>
+  </div>
+  <ul class="todo" id="tList" style="margin-top:12px"></ul>
+  <div class="empty" id="tEmpty" style="padding:26px 0;font-size:13px">— まだ何も書かれていません —</div>
+  <hr class="hr">
+  <div class="row"><button class="btn sm" id="tDone">済みを片づける</button><button class="btn sm" id="tAll">すべて消す</button></div>
+  <p class="note">書いた内容はこの端末の記憶（localStorage）に保存されます。</p>`,
+ init(root){
+   const KEY='wadougu_todo';
+   let items=store.get(KEY,[]);
+   const list=$('#tList',root);
+   const draw=()=>{
+     list.innerHTML='';
+     items.forEach((it,i)=>{
+       const li=document.createElement('li');
+       li.className=it.done?'done':'';
+       const cb=document.createElement('input');cb.type='checkbox';cb.checked=it.done;cb.id='tk'+i;
+       const lb=document.createElement('label');lb.textContent=it.text;lb.htmlFor='tk'+i;
+       const del=document.createElement('button');del.className='del';del.textContent='×';del.title='消す';
+       cb.onchange=()=>{items[i].done=cb.checked;save();};
+       del.onclick=()=>{items.splice(i,1);save();};
+       li.append(cb,lb,del);list.appendChild(li);
+     });
+     const left=items.filter(x=>!x.done).length;
+     $('#tLeft',root).textContent=left+' 件 ／ 全 '+items.length+' 件';
+     $('#tBar',root).style.width=(items.length?((items.length-left)/items.length*100):0)+'%';
+     $('#tEmpty',root).style.display=items.length?'none':'block';
+   };
+   const save=()=>{store.set(KEY,items);draw();};
+   const add=()=>{
+     const v=$('#tIn',root).value.trim();
+     if(!v){toast('内容を入れてください');return;}
+     items.push({text:v,done:false});$('#tIn',root).value='';save();
+   };
+   $('#tAdd',root).onclick=add;
+   $('#tIn',root).addEventListener('keydown',e=>{if(e.key==='Enter')add();});
+   $('#tDone',root).onclick=()=>{items=items.filter(x=>!x.done);save();toast('済みを片づけました');};
+   $('#tAll',root).onclick=()=>{if(items.length&&confirm('すべて消してよろしいですか？')){items=[];save();}};
+   draw();$('#tIn',root).focus();
+ }
+},
+/* ---- 4 単位換算 ---- */
+{
+ id:'unit',icon:'尺',name:'単位換算',cat:'計算',tags:'単位 換算 尺 寸 坪 畳 匁 貫 温度 メートル',
+ desc:'長さ・重さ・面積・容積・温度',
+ html:`
+  <div class="g2">
+    <div class="fld"><label>種類</label>
+      <select id="uCat"><option>長さ</option><option>重さ</option><option>面積</option><option>容積</option><option>温度</option><option>情報量</option></select>
+    </div>
+    <div class="fld"><label>もとの単位</label><select id="uUnit"></select></div>
+  </div>
+  <div class="fld"><label>数値</label><input type="number" id="uVal" value="1" step="any"></div>
+  <div class="row" id="uQuick" style="margin-bottom:12px"></div>
+  <div class="unit-list" id="uList"></div>
+  <p class="note">尺貫法は曲尺（かねじゃく）を基準としています。畳は中京間（1.6562㎡）で計算。数値を押すと写せます。</p>`,
+ init(root){
+   const SETS={
+     '長さ':{'ミリメートル':0.001,'センチメートル':0.01,'メートル':1,'キロメートル':1000,'寸':0.0303,'尺':0.303,'間':1.81818,'丈':3.03,'町':109.09,'里':3927.27,'インチ':0.0254,'フィート':0.3048,'ヤード':0.9144,'マイル':1609.344,'海里':1852},
+     '重さ':{'ミリグラム':0.001,'グラム':1,'キログラム':1000,'トン':1e6,'匁':3.75,'両':37.5,'斤':600,'貫':3750,'オンス':28.3495,'ポンド':453.592},
+     '面積':{'平方センチメートル':0.0001,'平方メートル':1,'アール':100,'ヘクタール':10000,'平方キロメートル':1e6,'畳':1.6562,'坪(歩)':3.305785,'畝':99.1736,'反':991.736,'町':9917.36,'エーカー':4046.86},
+     '容積':{'ミリリットル':0.001,'リットル':1,'立方メートル':1000,'勺':0.018039,'合':0.180391,'升':1.803907,'斗':18.03907,'石':180.3907,'ガロン(米)':3.785412,'カップ(200ml)':0.2,'大さじ':0.015,'小さじ':0.005},
+     '情報量':{'バイト':1,'キロバイト':1024,'メガバイト':1048576,'ギガバイト':1073741824,'テラバイト':1099511627776,'ビット':0.125}
+   };
+   const TEMP=['摂氏(℃)','華氏(℉)','ケルビン(K)','列氏(°Ré)'];
+   const cat=$('#uCat',root),uu=$('#uUnit',root),val=$('#uVal',root),list=$('#uList',root),quick=$('#uQuick',root);
+   function fillUnits(){
+     const c=cat.value;
+     uu.innerHTML='';
+     const names=c==='温度'?TEMP:Object.keys(SETS[c]);
+     names.forEach(n=>{const o=document.createElement('option');o.textContent=n;uu.appendChild(o);});
+     if(c==='長さ')uu.value='メートル';
+     if(c==='面積')uu.value='平方メートル';
+     if(c==='重さ')uu.value='キログラム';
+     if(c==='容積')uu.value='リットル';
+     quick.innerHTML='';
+     [1,10,100,1000].forEach(v=>{
+       const b=document.createElement('button');b.className='chip';b.textContent=v.toLocaleString();
+       b.onclick=()=>{val.value=v;calc();};quick.appendChild(b);
+     });
+   }
+   function toC(v,u){
+     if(u===TEMP[0])return v;
+     if(u===TEMP[1])return (v-32)*5/9;
+     if(u===TEMP[2])return v-273.15;
+     return v*5/4;
+   }
+   function fromC(c,u){
+     if(u===TEMP[0])return c;
+     if(u===TEMP[1])return c*9/5+32;
+     if(u===TEMP[2])return c+273.15;
+     return c*4/5;
+   }
+   function calc(){
+     const c=cat.value,v=parseFloat(val.value);
+     list.innerHTML='';
+     if(isNaN(v)){list.innerHTML='<div class="kv"><span>数値を入れてください</span><span>—</span></div>';return;}
+     const rows=[];
+     if(c==='温度'){
+       const base=toC(v,uu.value);
+       TEMP.forEach(u=>rows.push([u,fmt(fromC(base,u))]));
+     }else{
+       const set=SETS[c],base=v*set[uu.value];
+       Object.keys(set).forEach(u=>rows.push([u,fmt(base/set[u])]));
+     }
+     rows.forEach(([k,x])=>{
+       const d=document.createElement('div');d.className='kv';
+       d.innerHTML='<span>'+k+'</span><span style="cursor:pointer" title="押すと写せます">'+x+'</span>';
+       d.lastChild.onclick=()=>copyText(x.replace(/,/g,''));
+       list.appendChild(d);
+     });
+   }
+   cat.onchange=()=>{fillUnits();calc();};
+   uu.onchange=calc;val.oninput=calc;
+   fillUnits();calc();
+ }
+},
+/* */
+/* ---- 5 税・割引 ---- */
+{
+ id:'tax',icon:'税',name:'税と割引の計算',cat:'計算',tags:'消費税 税込 税抜 割引 値引き パーセント',
+ desc:'消費税・値引き後の値段',
+ html:`
+  <div class="fld"><label>金額（円）</label><input type="number" id="xAmt" value="1000" step="1" min="0"></div>
+  <div class="fld"><label>税率</label>
+    <div class="row">
+      <button class="chip" data-rate="8">8％（軽減）</button>
+      <button class="chip" data-rate="10">10％</button>
+      <input type="number" id="xRate" value="10" step="0.1" style="width:96px">
+      <span style="font-size:13px;color:#7d7566">％</span>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="out"><div class="note" style="margin:0 0 4px">この金額を税抜とみると</div><div class="big" id="xIn">—</div><div class="note" id="xInT"></div></div>
+    <div class="out"><div class="note" style="margin:0 0 4px">この金額を税込とみると</div><div class="big" id="xEx">—</div><div class="note" id="xExT"></div></div>
+  </div>
+  <hr class="hr">
+  <div class="fld"><label>値引き</label>
+    <div class="row">
+      <input type="number" id="xOff" value="20" step="1" style="width:96px">
+      <select id="xMode" style="width:auto"><option value="p">％引き</option><option value="y">円引き</option></select>
+    </div>
+  </div>
+  <div class="out">
+    <div class="kv"><span>値引き後（税抜）</span><span id="xD1">—</span></div>
+    <div class="kv"><span>値引き後（税込）</span><span id="xD2">—</span></div>
+    <div class="kv"><span>お得な額</span><span id="xD3">—</span></div>
+  </div>
+  <p class="note">端数は四捨五入で表示しています。実際の店頭価格と数円異なる場合があります。</p>`,
+ init(root){
+   const A=$('#xAmt',root),R=$('#xRate',root),O=$('#xOff',root),M=$('#xMode',root);
+   function calc(){
+     const a=parseFloat(A.value)||0,r=(parseFloat(R.value)||0)/100;
+     const inc=a*(1+r),ex=a/(1+r);
+     $('#xIn',root).textContent=yen(inc);
+     $('#xInT',root).textContent='うち税 '+yen(inc-a);
+     $('#xEx',root).textContent=yen(ex);
+     $('#xExT',root).textContent='うち税 '+yen(a-ex);
+     const off=parseFloat(O.value)||0;
+     const after=M.value==='p'?a*(1-off/100):Math.max(0,a-off);
+     $('#xD1',root).textContent=yen(after);
+     $('#xD2',root).textContent=yen(after*(1+r));
+     $('#xD3',root).textContent=yen(a-after);
+   }
+   $$('.chip[data-rate]',root).forEach(b=>b.onclick=()=>{R.value=b.dataset.rate;calc();});
+   [A,R,O,M].forEach(e=>{e.oninput=calc;e.onchange=calc;});
+   calc();
+ }
+},
+/* ---- 6 割り勘 ---- */
+{
+ id:'split',icon:'割',name:'割り勘そろばん',cat:'計算',tags:'割り勘 わりかん 幹事 会費 端数',
+ desc:'端数まで気持ちよく分ける',
+ html:`
+  <div class="g2">
+    <div class="fld"><label>お会計の総額（円）</label><input type="number" id="sT" value="28000" min="0"></div>
+    <div class="fld"><label>人数</label><input type="number" id="sP" value="5" min="1"></div>
+  </div>
+  <div class="fld"><label>集める単位</label>
+    <div class="row" id="sUnits"></div>
+  </div>
+  <div class="out">
+    <div class="note" style="margin:0 0 4px">ひとりあたり（切り上げ）</div>
+    <div class="big" id="sEach">—</div>
+    <div class="kv" style="margin-top:8px"><span>集まる合計</span><span id="sSum">—</span></div>
+    <div class="kv"><span>余り（幹事のお釣り）</span><span id="sRest">—</span></div>
+  </div>
+  <hr class="hr">
+  <div class="fld"><label>幹事が端数を引き受ける場合</label></div>
+  <div class="out" style="border-left-color:var(--matsu)">
+    <div class="kv"><span>幹事以外（<span id="sN">4</span>名）</span><span id="sO">—</span></div>
+    <div class="kv"><span>幹事ひとり</span><span id="sK">—</span></div>
+  </div>
+  <hr class="hr">
+  <div class="fld"><label>多め・少なめに分ける（上司と若手など）</label>
+    <div class="g2">
+      <div><label class="note">多く払う人数</label><input type="number" id="sA" value="1" min="0"></div>
+      <div><label class="note">その倍率</label><input type="number" id="sR" value="1.5" step="0.1" min="1"></div>
+    </div>
+  </div>
+  <div class="out">
+    <div class="kv"><span>多く払う人</span><span id="sHi">—</span></div>
+    <div class="kv"><span>その他の人</span><span id="sLo">—</span></div>
+    <div class="kv"><span>合計</span><span id="sTot">—</span></div>
+  </div>`,
+ init(root){
+   const T=$('#sT',root),P=$('#sP',root),A=$('#sA',root),R=$('#sR',root);
+   let unit=100;
+   const uw=$('#sUnits',root);
+   [1,10,100,500,1000].forEach(u=>{
+     const b=document.createElement('button');b.className='chip';b.textContent=u.toLocaleString()+'円';
+     b.onclick=()=>{unit=u;$$('.chip',uw).forEach(x=>x.style.borderColor='');b.style.borderColor='var(--shu)';calc();};
+     uw.appendChild(b);if(u===100)setTimeout(()=>b.click(),0);
+   });
+   function calc(){
+     const t=Math.max(0,parseFloat(T.value)||0),p=Math.max(1,parseInt(P.value)||1);
+     const each=Math.ceil(t/p/unit)*unit;
+     $('#sEach',root).textContent=yen(each);
+     $('#sSum',root).textContent=yen(each*p);
+     $('#sRest',root).textContent=yen(each*p-t);
+     $('#sN',root).textContent=Math.max(0,p-1);
+     $('#sO',root).textContent=yen(each);
+     $('#sK',root).textContent=yen(Math.max(0,t-each*(p-1)));
+     const a=Math.min(p,Math.max(0,parseInt(A.value)||0)),r=Math.max(1,parseFloat(R.value)||1);
+     const w=a*r+(p-a);
+     const lo=w?Math.ceil(t/w/unit)*unit:0, hi=Math.ceil(lo*r/unit)*unit;
+     $('#sHi',root).textContent=a?(yen(hi)+' × '+a+'名'):'—';
+     $('#sLo',root).textContent=yen(lo)+' × '+(p-a)+'名';
+     $('#sTot',root).textContent=yen(hi*a+lo*(p-a))+'（差 '+yen(hi*a+lo*(p-a)-t)+'）';
+   }
+   [T,P,A,R].forEach(e=>e.oninput=calc);
+   calc();
+ }
+},
+/* ---- 7 電卓 ---- */
+{
+ id:'calc',icon:'算',name:'そろばん電卓',cat:'計算',tags:'電卓 計算 四則 パーセント ルート',
+ desc:'四則計算のできる小電卓',
+ html:`
+  <div class="calc-disp" id="kDisp">0</div>
+  <div class="calc-sub" id="kSub">&nbsp;</div>
+  <div class="calc-keys" style="margin-top:10px">
+    <button class="cl" data-k="C">C</button><button class="cl" data-k="back">戻</button>
+    <button class="op" data-k="%">％</button><button class="op" data-k="/">÷</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="*">×</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="-">−</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">＋</button>
+    <button data-k="0">0</button><button data-k=".">・</button><button data-k="neg">±</button><button class="eq" data-k="=">＝</button>
+  </div>
+  <p class="note">キーボードの数字キーでも操作できます（Enter＝計算、Esc＝クリア）。</p>`,
+ init(root){
+   const disp=$('#kDisp',root),sub=$('#kSub',root);
+   let cur='0',acc=null,op=null,fresh=true;
+   const show=()=>{
+     const n=Number(cur);
+     disp.textContent=(cur.includes('.')||isNaN(n))?cur:n.toLocaleString('ja-JP',{maximumFractionDigits:10});
+     sub.innerHTML=acc!==null?(Number(acc).toLocaleString()+' '+({'+':'＋','-':'−','*':'×','/':'÷'}[op]||''))+' …':'&nbsp;';
+   };
+   const apply=()=>{
+     const a=Number(acc),b=Number(cur);
+     let r=b;
+     if(op==='+')r=a+b;else if(op==='-')r=a-b;else if(op==='*')r=a*b;
+     else if(op==='/')r=b===0?NaN:a/b;
+     return isNaN(r)?'エラー':String(Math.round(r*1e10)/1e10);
+   };
+   function press(k){
+     if(/^[0-9]$/.test(k)){cur=(fresh||cur==='0')?k:cur+k;fresh=false;}
+     else if(k==='.'){if(fresh){cur='0.';fresh=false;}else if(!cur.includes('.'))cur+='.';}
+     else if(k==='C'){cur='0';acc=null;op=null;fresh=true;}
+     else if(k==='back'){cur=cur.length>1?cur.slice(0,-1):'0';}
+     else if(k==='neg'){cur=cur.startsWith('-')?cur.slice(1):('-'+cur);}
+     else if(k==='%'){cur=String(Number(cur)/100);fresh=false;}
+     else if(['+','-','*','/'].includes(k)){
+       if(acc!==null&&!fresh){cur=apply();}
+       acc=cur;op=k;fresh=true;
+     }
+     else if(k==='='){
+       if(acc!==null&&op){cur=apply();acc=null;op=null;fresh=true;}
+     }
+     show();
+   }
+   $$('.calc-keys button',root).forEach(b=>b.onclick=()=>press(b.dataset.k));
+   this._key=e=>{
+     const k=e.key;
+     if(/^[0-9.]$/.test(k))press(k);
+     else if(['+','-','*','/','%'].includes(k))press(k);
+     else if(k==='Enter'||k==='=')press('=');
+     else if(k==='Backspace')press('back');
+     else if(k==='Escape'){press('C');e.stopPropagation();}
+     else return;
+     e.preventDefault();
+   };
+   document.addEventListener('keydown',this._key);
+   show();
+ },
+ destroy(){if(this._key)document.removeEventListener('keydown',this._key);}
+},
+/* ---- 8 体格診断 ---- */
+{
+ id:'bmi',icon:'体',name:'体格しらべ',cat:'計算',tags:'bmi 体重 身長 肥満 基礎代謝 適正体重',
+ desc:'BMIと適正体重・基礎代謝',
+ html:`
+  <div class="g2">
+    <div class="fld"><label>身長（cm）</label><input type="number" id="bH" value="168" step="0.1"></div>
+    <div class="fld"><label>体重（kg）</label><input type="number" id="bW" value="60" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>年齢</label><input type="number" id="bA" value="35" min="1" max="120"></div>
+    <div class="fld"><label>性別</label><select id="bS"><option value="m">男</option><option value="f">女</option></select></div>
+  </div>
+  <div class="out">
+    <div class="note" style="margin:0 0 4px">BMI（体格指数）</div>
+    <div class="big" id="bV">—</div>
+    <div style="margin-top:6px;font-family:var(--mincho);color:var(--shu)" id="bJ"></div>
+    <div class="bar"><i id="bBar" style="width:0%"></i></div>
+  </div>
+  <div class="out" style="margin-top:12px">
+    <div class="kv"><span>適正体重（BMI22）</span><span id="bIdeal">—</span></div>
+    <div class="kv"><span>普通体重の範囲</span><span id="bRange">—</span></div>
+    <div class="kv"><span>適正までの差</span><span id="bDiff">—</span></div>
+    <div class="kv"><span>基礎代謝量（推定）</span><span id="bBmr">—</span></div>
+    <div class="kv"><span>ふつうの活動での目安</span><span id="bCal">—</span></div>
+  </div>
+  <p class="note">日本肥満学会の基準による目安です。医学的な診断ではありません。</p>`,
+ init(root){
+   const H=$('#bH',root),W=$('#bW',root),A=$('#bA',root),S=$('#bS',root);
+   function calc(){
+     const h=(parseFloat(H.value)||0)/100,w=parseFloat(W.value)||0,a=parseFloat(A.value)||0;
+     if(h<=0||w<=0){$('#bV',root).textContent='—';return;}
+     const bmi=w/(h*h);
+     $('#bV',root).textContent=bmi.toFixed(1);
+     let j='';
+     if(bmi<18.5)j='低体重（やせ）';
+     else if(bmi<25)j='普通体重';
+     else if(bmi<30)j='肥満（1度）';
+     else if(bmi<35)j='肥満（2度）';
+     else if(bmi<40)j='肥満（3度）';
+     else j='肥満（4度）';
+     $('#bJ',root).textContent=j;
+     $('#bBar',root).style.width=Math.min(100,bmi/40*100)+'%';
+     $('#bBar',root).style.background=(bmi>=18.5&&bmi<25)?'var(--matsu)':'var(--shu)';
+     const ideal=22*h*h;
+     $('#bIdeal',root).textContent=ideal.toFixed(1)+' kg';
+     $('#bRange',root).textContent=(18.5*h*h).toFixed(1)+'〜'+(25*h*h).toFixed(1)+' kg';
+     const d=w-ideal;
+     $('#bDiff',root).textContent=(d>0?'+':'')+d.toFixed(1)+' kg';
+     const bmr=S.value==='m'
+       ? 88.362+13.397*w+4.799*(h*100)-5.677*a
+       : 447.593+9.247*w+3.098*(h*100)-4.330*a;
+     $('#bBmr',root).textContent=Math.round(bmr).toLocaleString()+' kcal／日';
+     $('#bCal',root).textContent=Math.round(bmr*1.55).toLocaleString()+' kcal／日';
+   }
+   [H,W,A,S].forEach(e=>{e.oninput=calc;e.onchange=calc;});
+   calc();
+ }
+},
+/* */
+/* ---- 9 暦計算 ---- */
+{
+ id:'koyomi',icon:'暦',name:'暦の計算',cat:'暦時',tags:'和暦 西暦 元号 令和 平成 昭和 年齢 干支 日数',
+ desc:'和暦・年齢・日数・干支',
+ html:`
+  <div class="subtabs">
+    <button class="on" data-pane="w">西暦→和暦</button>
+    <button data-pane="j">和暦→西暦</button>
+    <button data-pane="a">年齢</button>
+    <button data-pane="d">日数</button>
+    <button data-pane="p">何日後</button>
+  </div>
+  <div class="pane on" data-pane="w">
+    <div class="fld"><label>西暦の日付</label><input type="date" id="kwD"></div>
+    <div class="out">
+      <div class="big" id="kwOut">—</div>
+      <div class="kv" style="margin-top:8px"><span>曜日</span><span id="kwDay">—</span></div>
+      <div class="kv"><span>干支</span><span id="kwEto">—</span></div>
+      <div class="kv"><span>その年の通算日</span><span id="kwDoy">—</span></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="j">
+    <div class="row">
+      <select id="kjE" style="width:auto"></select>
+      <input type="number" id="kjY" value="1" min="1" style="width:90px"><span style="font-size:13px">年</span>
+      <input type="number" id="kjM" value="1" min="1" max="12" style="width:80px"><span style="font-size:13px">月</span>
+      <input type="number" id="kjD" value="1" min="1" max="31" style="width:80px"><span style="font-size:13px">日</span>
+    </div>
+    <div class="out" style="margin-top:14px"><div class="big" id="kjOut">—</div><div class="note" id="kjNote"></div></div>
+  </div>
+  <div class="pane" data-pane="a">
+    <div class="fld"><label>生年月日</label><input type="date" id="kaB"></div>
+    <div class="fld"><label>基準の日</label><input type="date" id="kaN"></div>
+    <div class="out">
+      <div class="big" id="kaAge">—</div>
+      <div class="kv" style="margin-top:8px"><span>生まれてからの日数</span><span id="kaDays">—</span></div>
+      <div class="kv"><span>和暦の生年</span><span id="kaJ">—</span></div>
+      <div class="kv"><span>干支</span><span id="kaEto">—</span></div>
+      <div class="kv"><span>次の誕生日まで</span><span id="kaNext">—</span></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="d">
+    <div class="g2">
+      <div class="fld"><label>はじめの日</label><input type="date" id="kdA"></div>
+      <div class="fld"><label>おわりの日</label><input type="date" id="kdB"></div>
+    </div>
+    <div class="out">
+      <div class="big" id="kdOut">—</div>
+      <div class="kv" style="margin-top:8px"><span>両端を含む日数</span><span id="kdInc">—</span></div>
+      <div class="kv"><span>週数</span><span id="kdW">—</span></div>
+      <div class="kv"><span>およ হাসানের月数</span><span id="kdM">—</span></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="p">
+    <div class="fld"><label>基準の日</label><input type="date" id="kpD"></div>
+    <div class="fld"><label>日数（マイナスで前の日）</label>
+      <div class="row"><input type="number" id="kpN" value="100" style="flex:1;min-width:110px">
+        <button class="chip" data-add="7">＋7</button><button class="chip" data-add="30">＋30</button>
+        <button class="chip" data-add="100">＋100</button><button class="chip" data-add="365">＋365</button></div>
+    </div>
+    <div class="out"><div class="big" id="kpOut">—</div><div class="note" id="kpNote"></div></div>
+  </div>`,
+ init(root){
+   setupSubtabs(root);
+   const ERAS=[
+     {n:'令和',s:new Date(2019,4,1)},
+     {n:'平成',s:new Date(1989,0,8)},
+     {n:'昭和',s:new Date(1926,11,25)},
+     {n:'大正',s:new Date(1912,6,30)},
+     {n:'明治',s:new Date(1868,0,25)}
+   ];
+   const DOW=['日','月','火','水','木','金','土'];
+   const JU=['庚','辛','壬','癸','甲','乙','丙','丁','戊','己'];
+   const SHI=['申','酉','戌','亥','子','丑','寅','卯','辰','巳','午','未'];
+   const SHI2=['さる','とり','いぬ','い','ね','うし','とら','う','たつ','み','うま','ひつじ'];
+   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const parse=v=>{const p=(v||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null;};
+   const wa=d=>{
+     for(const e of ERAS){
+       if(d>=e.s){
+         const y=d.getFullYear()-e.s.getFullYear()+1;
+         return e.n+(y===1?'元':y)+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+       }
+     }
+     return '明治より前（'+d.getFullYear()+'年）';
+   };
+   const eto=y=>JU[((y%10)+10)%10]+SHI[((y%12)+12)%12]+'（'+SHI2[((y%12)+12)%12]+'）';
+   const today=new Date();
+   /* 西暦→和暦 */
+   const kwD=$('#kwD',root);kwD.value=iso(today);
+   const upW=()=>{
+     const d=parse(kwD.value);if(!d)return;
+     $('#kwOut',root).textContent=wa(d);
+     $('#kwDay',root).textContent=DOW[d.getDay()]+'曜日';
+     $('#kwEto',root).textContent=eto(d.getFullYear());
+     const s=new Date(d.getFullYear(),0,1);
+     $('#kwDoy',root).textContent=(Math.round((d-s)/86400000)+1)+' 日目';
+   };
+   kwD.oninput=upW;upW();
+   /* 和暦→西暦 */
+   const kjE=$('#kjE',root);
+   ERAS.forEach(e=>{const o=document.createElement('option');o.textContent=e.n;kjE.appendChild(o);});
+   const upJ=()=>{
+     const e=ERAS.find(x=>x.n===kjE.value);
+     const y=Math.max(1,parseInt($('#kjY',root).value)||1);
+     const m=Math.min(12,Math.max(1,parseInt($('#kjM',root).value)||1));
+     const dd=Math.min(31,Math.max(1,parseInt($('#kjD',root).value)||1));
+     const year=e.s.getFullYear()+y-1;
+     const d=new Date(year,m-1,dd);
+     $('#kjOut',root).textContent=year+'年'+m+'月'+dd+'日';
+     $('#kjNote',root).textContent=DOW[d.getDay()]+'曜日 ／ 干支：'+eto(year)+' ／ '+e.n+'元年は'+e.s.getFullYear()+'年';
+   };
+   [kjE,$('#kjY',root),$('#kjM',root),$('#kjD',root)].forEach(e=>{e.oninput=upJ;e.onchange=upJ;});
+   upJ();
+   /* 年齢 */
+   const kaB=$('#kaB',root),kaN=$('#kaN',root);
+   kaB.value='1990-01-01';kaN.value=iso(today);
+   const upA=()=>{
+     const b=parse(kaB.value),n=parse(kaN.value);
+     if(!b||!n)return;
+     let age=n.getFullYear()-b.getFullYear();
+     const bd=new Date(n.getFullYear(),b.getMonth(),b.getDate());
+     if(n<bd)age--;
+     $('#kaAge',root).innerHTML=(age<0?'—':'満 '+age+'<small> 歳</small>');
+     $('#kaDays',root).textContent=Math.round((n-b)/86400000).toLocaleString()+' 日';
+     $('#kaJ',root).textContent=wa(b);
+     $('#kaEto',root).textContent=eto(b.getFullYear());
+     let next=bd;if(n>=bd)next=new Date(n.getFullYear()+1,b.getMonth(),b.getDate());
+     $('#kaNext',root).textContent=Math.round((next-n)/86400000)+' 日（'+(next.getMonth()+1)+'月'+next.getDate()+'日）';
+   };
+   [kaB,kaN].forEach(e=>e.oninput=upA);upA();
+   /* 日数 */
+   const kdA=$('#kdA',root),kdB=$('#kdB',root);
+   kdA.value=iso(today);kdB.value=iso(new Date(today.getFullYear(),11,31));
+   const upD=()=>{
+     const a=parse(kdA.value),b=parse(kdB.value);
+     if(!a||!b)return;
+     const diff=Math.round((b-a)/86400000);
+     $('#kdOut',root).innerHTML=diff.toLocaleString()+'<small> 日</small>';
+     $('#kdInc',root).textContent=(Math.abs(diff)+1).toLocaleString()+' 日';
+     $('#kdW',root).textContent=(diff/7).toFixed(1)+' 週';
+     $('#kdM',root).textContent=(diff/30.44).toFixed(1)+' か月';
+   };
+   [kdA,kdB].forEach(e=>e.oninput=upD);upD();
+   /* 何日後 */
+   const kpD=$('#kpD',root),kpN=$('#kpN',root);
+   kpD.value=iso(today);
+   const upP=()=>{
+     const d=parse(kpD.value);if(!d)return;
+     const n=parseInt(kpN.value)||0;
+     const r=new Date(d.getTime()+n*86400000);
+     $('#kpOut',root).textContent=r.getFullYear()+'年'+(r.getMonth()+1)+'月'+r.getDate()+'日（'+DOW[r.getDay()]+'）';
+     $('#kpNote',root).textContent=wa(r);
+   };
+   [kpD,kpN].forEach(e=>e.oninput=upP);
+   $$('button[data-add]',root).forEach(b=>b.onclick=()=>{kpN.value=b.dataset.add;upP();});
+   upP();
+ }
+},
+/* ---- 10 砂時計 ---- */
+{
+ id:'timer',icon:'刻',name:'砂時計',cat:'暦時',tags:'タイマー ストップウォッチ 時間 計測 アラーム',
+ desc:'計測と時間はかり',
+ html:`
+  <div class="subtabs">
+    <button class="on" data-pane="sw">ストップウォッチ</button>
+    <button data-pane="tm">タイマー</button>
+    <button data-pane="cl">時計</button>
+  </div>
+  <div class="pane on" data-pane="sw">
+    <div class="time-disp" id="swD">0:00.00</div>
+    <div class="row" style="margin-top:12px;justify-content:center">
+      <button class="btn pri" id="swGo">計り始め</button>
+      <button class="btn" id="swLap">通過</button>
+      <button class="btn" id="swRe">戻す</button>
+    </div>
+    <div class="laps" id="swL"></div>
+  </div>
+  <div class="pane" data-pane="tm">
+    <div class="time-disp" id="tmD">03:00</div>
+    <div class="row" style="margin-top:12px;justify-content:center">
+      <button class="btn pri" id="tmGo">始める</button>
+      <button class="btn" id="tmRe">戻す</button>
+    </div>
+    <div class="row" style="margin-top:14px;justify-content:center" id="tmPre"></div>
+    <div class="g2" style="margin-top:14px">
+      <div class="fld"><label>分</label><input type="number" id="tmM" value="3" min="0" max="180"></div>
+      <div class="fld"><label>秒</label><input type="number" id="tmS" value="0" min="0" max="59"></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="cl">
+    <div class="time-disp" id="clD">--:--:--</div>
+    <div class="out" style="margin-top:12px">
+      <div class="kv"><span>今日</span><span id="clDate">—</span></div>
+      <div class="kv"><span>今年の残り</span><span id="clRest">—</span></div>
+    </div>
+  </div>`,
+ init(root){
+   const self=this;self._iv=[];
+   /* ストップウォッチ */
+   let start=0,elapsed=0,running=false,laps=[];
+   const swD=$('#swD',root);
+   const f=ms=>{
+     const t=Math.floor(ms/10);
+     const m=Math.floor(t/6000),s=Math.floor(t/100)%60,c=t%100;
+     return m+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0');
+   };
+   const tick=()=>{if(running)swD.textContent=f(elapsed+(Date.now()-start));};
+   self._iv.push(setInterval(tick,31));
+   $('#swGo',root).onclick=function(){
+     if(running){elapsed+=Date.now()-start;running=false;this.textContent='つづける';this.classList.remove('acc');this.classList.add('pri');}
+     else{start=Date.now();running=true;this.textContent='止める';this.classList.remove('pri');this.classList.add('acc');}
+   };
+   $('#swLap',root).onclick=()=>{
+     const ms=elapsed+(running?Date.now()-start:0);
+     if(!ms)return;
+     laps.unshift(ms);
+     $('#swL',root).innerHTML=laps.map((v,i)=>{
+       const prev=laps[i+1]||0;
+       return '<div class="kv"><span>'+(laps.length-i)+'周目</span><span>'+f(v)+'　<small style="color:#8d8677">＋'+f(v-prev)+'</small></span></div>';
+     }).join('');
+   };
+   $('#swRe',root).onclick=()=>{
+     running=false;elapsed=0;laps=[];swD.textContent='0:00.00';$('#swL',root).innerHTML='';
+     const g=$('#swGo',root);g.textContent='計り始め';g.classList.add('pri');g.classList.remove('acc');
+   };
+   /* タイマー */
+   let left=180000,tRun=false,tEnd=0;
+   const tmD=$('#tmD',root);
+   const ft=ms=>{
+     ms=Math.max(0,ms);
+     const s=Math.ceil(ms/1000);
+     return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+   };
+   const drawT=()=>{tmD.textContent=ft(tRun?tEnd-Date.now():left);};
+   self._iv.push(setInterval(()=>{
+     if(!tRun)return;
+     const r=tEnd-Date.now();
+     if(r<=0){
+       tRun=false;left=0;tmD.textContent='00:00';tmD.classList.add('alarm');
+       $('#tmGo',root).textContent='始める';beep(3);toast('時間になりました');
+     }else drawT();
+   },200));
+   const setT=()=>{
+     const m=Math.max(0,parseInt($('#tmM',root).value)||0),s=Math.max(0,parseInt($('#tmS',root).value)||0);
+     left=(m*60+s)*1000;tRun=false;tmD.classList.remove('alarm');
+     $('#tmGo',root).textContent='始める';drawT();
+   };
+   $('#tmM',root).oninput=setT;$('#tmS',root).oninput=setT;
+   $('#tmGo',root).onclick=function(){
+     if(tRun){left=tEnd-Date.now();tRun=false;this.textContent='つづける';}
+     else{
+       if(left<=0){toast('時間を設定してください');return;}
+       tEnd=Date.now()+left;tRun=true;this.textContent='止める';tmD.classList.remove('alarm');
+     }
+   };
+   $('#tmRe',root).onclick=setT;
+   const pre=$('#tmPre',root);
+   [1,3,5,10,15,30].forEach(m=>{
+     const b=document.createElement('button');b.className='chip';b.textContent=m+'分';
+     b.onclick=()=>{$('#tmM',root).value=m;$('#tmS',root).value=0;setT();};
+     pre.appendChild(b);
+   });
+   /* 時計 */
+   const clock=()=>{
+     const d=new Date();
+     const p=n=>String(n).padStart(2,'0');
+     $('#clD',root).textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+     $('#clDate',root).textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
+     const end=new Date(d.getFullYear(),11,31);
+     $('#clRest',root).textContent=Math.ceil((end-d)/86400000)+' 日';
+   };
+   clock();self._iv.push(setInterval(clock,1000));
+ },
+ destroy(){(this._iv||[]).forEach(clearInterval);this._iv=[];}
+},
+/* ---- 11 和色見本 ---- */
+{
+ id:'iro',icon:'色',name:'和色見本帖',cat:'意匠',tags:'色 カラー 和色 配色 コード 藍 朱',
+ desc:'日本の伝統色と色コード',
+ html:`
+  <div class="fld"><input type="text" id="iQ" placeholder="色の名前で探す（例：あお、紅、藍）"></div>
+  <div class="colors" id="iG"></div>
+  <div class="empty" id="iE" style="display:none;font-size:13px">— 見つかりませんでした —</div>
+  <hr class="hr">
+  <div class="fld"><label>色を選んで調べる</label>
+    <div class="row"><input type="color" id="iP" value="#1b3a5c" style="width:64px;height:40px;padding:2px">
+      <span class="mono" id="iHex">#1B3A5C</span></div>
+  </div>
+  <div class="out">
+    <div class="kv"><span>RGB</span><span class="mono" id="iRgb">—</span></div>
+    <div class="kv"><span>HSL</span><span class="mono" id="iHsl">—</span></div>
+    <div class="kv"><span>近い和色</span><span id="iNear">—</span></div>
+  </div>
+  <p class="note">色見本を押すと色コードを写せます。</p>`,
+ init(root){
+   const COLORS=[
+     ['藍色','#165E83'],['紺色','#223A70'],['群青色','#4C6CB3'],['浅葱色','#00A3AF'],['瑠璃色','#1E50A2'],
+     ['空色','#A0D8EF'],['水色','#BCE2E8'],['青磁色','#7EBEAB'],['若竹色','#68BE8D'],['松葉色','#6C7B31'],
+     ['若草色','#C3D825'],['柳色','#A8C97F'],['苔色','#69821B'],['萌黄','#AACF53'],['常磐色','#007B43'],
+     ['朱色','#EB6101'],['紅色','#C9171E'],['緋色','#D3381C'],['臙脂色','#B94047'],['珊瑚色','#F5B1AA'],
+     ['桜色','#FEF4F4'],['撫子色','#EEBBCB'],['牡丹色','#E7609E'],['紅梅色','#F2A0A1'],['蘇芳','#9E3D3F'],
+     ['山吹色','#F8B500'],['黄金','#E6B422'],['菜の花色','#FFEC47'],['卵色','#FCD575'],['琥珀色','#BF783A'],
+     ['橙色','#EE7800'],['柿色','#ED6D3D'],['煉瓦色','#B55233'],['栗色','#762F07'],['土色','#9F6F55'],
+     ['紫紺','#460E44'],['菫色','#7058A3'],['藤色','#BBBCDE'],['桔梗色','#5654A2'],['葡萄色','#5B3F63'],
+     ['白練','#F3F3F3'],['生成り色','#FBFAF5'],['利休白茶','#DCD3B2'],['灰桜','#D7C4BB'],['鈍色','#656765'],
+     ['墨色','#2B2B2B'],['漆黒','#0D0015'],['銀色','#C0C0C0'],['青竹色','#7BA23F'],['深緋','#C71585']
+   ];
+   const g=$('#iG',root);
+   const draw=(q)=>{
+     g.innerHTML='';
+     const list=COLORS.filter(c=>!q||c[0].includes(q)||c[1].toLowerCase().includes(q.toLowerCase()));
+     list.forEach(([n,h])=>{
+       const b=document.createElement('button');b.className='swatch';
+       b.innerHTML='<i style="background:'+h+'"></i><b>'+n+'</b><em>'+h+'</em>';
+       b.onclick=()=>copyText(h);
+       g.appendChild(b);
+     });
+     $('#iE',root).style.display=list.length?'none':'block';
+   };
+   draw('');
+   $('#iQ',root).oninput=e=>draw(e.target.value.trim());
+   const P=$('#iP',root);
+   const info=()=>{
+     const hex=P.value.toUpperCase();
+     $('#iHex',root).textContent=hex;
+     const r=parseInt(hex.substr(1,2),16),gg=parseInt(hex.substr(3,2),16),b=parseInt(hex.substr(5,2),16);
+     $('#iRgb',root).textContent='rgb('+r+', '+gg+', '+b+')';
+     const r1=r/255,g1=gg/255,b1=b/255;
+     const mx=Math.max(r1,g1,b1),mn=Math.min(r1,g1,b1),l=(mx+mn)/2;
+     let h=0,s=0;
+     if(mx!==mn){
+       const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+       if(mx===r1)h=((g1-b1)/d+(g1<b1?6:0));else if(mx===g1)h=(b1-r1)/d+2;else h=(r1-g1)/d+4;
+       h*=60;
+     }
+     $('#iHsl',root).textContent='hsl('+Math.round(h)+', '+Math.round(s*100)+'%, '+Math.round(l*100)+'%)';
+     let best=null,bd=1e9;
+     COLORS.forEach(([n,hx])=>{
+       const R=parseInt(hx.substr(1,2),16),G=parseInt(hx.substr(3,2),16),B=parseInt(hx.substr(5,2),16);
+       const d=(R-r)**2+(G-gg)**2+(B-b)**2;
+       if(d<bd){bd=d;best=[n,hx];}
+     });
+     $('#iNear',root).innerHTML=best?('<span style="display:inline-block;width:12px;height:12px;background:'+best[1]+';border:1px solid #ccc;vertical-align:-1px"></span> '+best[0]+' '+best[1]):'—';
+   };
+   P.oninput=info;info();
+   $('#iHex',root).style.cursor='pointer';
+   $('#iHex',root).onclick=()=>copyText(P.value.toUpperCase());
+ }
+},
+/* ---- 12 合言葉づくり ---- */
+{
+ id:'pw',icon:'鍵',name:'合言葉づくり',cat:'道具',tags:'パスワード 生成 ランダム 合言葉 安全',
+ desc:'安全な文字列をつくる',
+ html:`
+  <div class="fld"><label>長さ：<span id="wLen">16</span> 文字</label>
+    <input type="range" id="wRange" min="4" max="48" value="16" style="width:100%">
+  </div>
+  <div class="fld"><label>使う文字</label>
+    <div class="row">
+      <label class="chip"><input type="checkbox" id="wU" checked> 大文字 A-Z</label>
+      <label class="chip"><input type="checkbox" id="wL" checked> 小文字 a-z</label>
+      <label class="chip"><input type="checkbox" id="wN" checked> 数字 0-9</label>
+      <label class="chip"><input type="checkbox" id="wS"> 記号 !#$%</label>
+      <label class="chip"><input type="checkbox" id="wX" checked> 紛らわしい字を除く</label>
+    </div>
+  </div>
+  <div class="row"><button class="btn pri" id="wGo">つくる（5本）</button></div>
+  <div id="wOut" style="margin-top:14px"></div>
+  <div class="out" style="margin-top:12px">
+    <div class="kv"><span>組み合わせの強さ</span><span id="wBits">—</span></div>
+    <div class="bar"><i id="wBar" style="width:0%"></i></div>
+    <div class="note" id="wJudge"></div>
+  </div>
+  <p class="note">端末内の乱数（crypto）でつくられ、外部へ送信されることはありません。</p>`,
+ init(root){
+   const R=$('#wRange',root);
+   const rnd=n=>{
+     if(window.crypto&&crypto.getRandomValues){
+       const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;
+     }
+     return Math.floor(Math.random()*n);
+   };
+   function gen(){
+     let up='ABCDEFGHIJKLMNOPQRSTUVWXYZ',lo='abcdefghijkmnopqrstuvwxyz',nu='0123456789',sy='!#$%&*+-=?@';
+     if($('#wX',root).checked){up=up.replace(/[IOL]/g,'');lo=lo.replace(/[l o]/g,'');nu=nu.replace(/[01]/g,'');}
+     let pool='';
+     if($('#wU',root).checked)pool+=up;
+     if($('#wL',root).checked)pool+=lo;
+     if($('#wN',root).checked)pool+=nu;
+     if($('#wS',root).checked)pool+=sy;
+     if(!pool){toast('文字の種類を選んでください');return;}
+     const len=+R.value;
+     const box=$('#wOut',root);box.innerHTML='';
+     for(let i=0;i<5;i++){
+       let s='';for(let j=0;j<len;j++)s+=pool[rnd(pool.length)];
+       const d=document.createElement('div');d.className='pw';
+       d.innerHTML='<span class="mono">'+s+'</span>';
+       const b=document.createElement('button');b.className='btn sm';b.textContent='写す';
+       b.onclick=()=>copyText(s);
+       d.appendChild(b);box.appendChild(d);
+     }
+     const bits=Math.round(len*Math.log2(pool.length));
+     $('#wBits',root).textContent=bits+' ビット相当';
+     $('#wBar',root).style.width=Math.min(100,bits/128*100)+'%';
+     const j=bits<40?'弱い（見直しを）':bits<60?'ふつう':bits<80?'強い':'とても強い';
+     $('#wBar',root).style.background=bits<40?'var(--shu)':bits<60?'var(--kin)':'var(--matsu)';
+     $('#wJudge',root).textContent='判定：'+j+'　（文字の種類 '+pool.length+'種）';
+   }
+   R.oninput=()=>{$('#wLen',root).textContent=R.value;};
+   $('#wGo',root).onclick=gen;
+   $$('input[type=checkbox]',root).forEach(c=>c.onchange=gen);
+   gen();
+ }
+},
+/* */
+/* ---- 13 運試し ---- */
+{
+ id:'luck',icon:'籤',name:'運試し',cat:'遊び',tags:'おみくじ さいころ 抽選 くじ コイン ランダム',
+ desc:'おみくじ・賽・くじ引き',
+ html:`
+  <div class="subtabs">
+    <button class="on" data-pane="o">おみくじ</button>
+    <button data-pane="d">賽ころ</button>
+    <button data-pane="k">くじ引き</button>
+    <button data-pane="c">銭占い</button>
+  </div>
+  <div class="pane on" data-pane="o">
+    <div class="omikuji">
+      <div class="fortune" id="oF">？</div>
+      <div style="margin-top:10px;font-family:var(--mincho);font-size:15px" id="oM">籤をひいてください</div>
+      <div class="note" id="oS" style="margin-top:10px"></div>
+    </div>
+    <div class="row" style="margin-top:14px;justify-content:center"><button class="btn acc" id="oGo">籤をひく</button></div>
+  </div>
+  <div class="pane" data-pane="d">
+    <div class="row" style="justify-content:center;margin-bottom:6px">
+      <label class="chip">個数 <input type="number" id="dN" value="2" min="1" max="8" style="width:56px;padding:2px 4px"></label>
+      <label class="chip">面数 <input type="number" id="dF" value="6" min="2" max="100" style="width:64px;padding:2px 4px"></label>
+    </div>
+    <div class="dice" id="dOut"><span>?</span><span>?</span></div>
+    <div class="out"><div class="kv"><span>合計</span><span id="dSum">—</span></div><div class="kv"><span>最大／最小</span><span id="dMx">—</span></div></div>
+    <div class="row" style="margin-top:12px;justify-content:center"><button class="btn pri" id="dGo">振る</button></div>
+  </div>
+  <div class="pane" data-pane="k">
+    <div class="fld"><label>候補（改行で区切る）</label>
+      <textarea id="kT" rows="5" placeholder="太郎&#10;花子&#10;次郎"></textarea>
+    </div>
+    <div class="row">
+      <label class="chip">選ぶ数 <input type="number" id="kN" value="1" min="1" style="width:56px;padding:2px 4px"></label>
+      <button class="btn pri" id="kGo">くじを引く</button>
+      <button class="btn" id="kSh">並べ替える</button>
+    </div>
+    <div class="out" style="margin-top:12px"><div class="big" id="kOut" style="font-size:20px">—</div></div>
+  </div>
+  <div class="pane" data-pane="c">
+    <div class="omikuji"><div class="fortune" id="cF" style="font-size:52px">銭</div>
+    <div style="margin-top:8px;font-family:var(--mincho)" id="cM">投げてみましょう</div></div>
+    <div class="row" style="margin-top:14px;justify-content:center"><button class="btn acc" id="cGo">銭を投げる</button></div>
+  </div>`,
+ init(root){
+   setupSubtabs(root);
+   const OM=[
+     ['大吉','願いごと叶う。急がず、丁寧に。',6],
+     ['中吉','人の縁が幸いを運ぶ日。',10],
+     ['小吉','小さな善事を積むとよし。',12],
+     ['吉','平らかなり。基本を守れ。',14],
+     ['末吉','後に開ける。今は備えの時。',12],
+     ['凶','慎み深く。無理は避けよ。',5]
+   ];
+   const ITEMS=['一つ言葉を惜しまぬこと','早起きが福を招く','水を多めに飲むとよし','古い物を一つ手放すべし','東の方角に良縁あり','よく笑う者に運集まる','急ぎの決断は控えよ'];
+   $('#oGo',root).onclick=()=>{
+     const total=OM.reduce((a,b)=>a+b[2],0);
+     let r=Math.random()*total,pick=OM[0];
+     for(const o of OM){if(r<o[2]){pick=o;break;}r-=o[2];}
+     $('#oF',root).textContent=pick[0];
+     $('#oM',root).textContent=pick[1];
+     $('#oS',root).textContent='今日の一言：'+ITEMS[Math.floor(Math.random()*ITEMS.length)];
+   };
+   $('#dGo',root).onclick=()=>{
+     const n=Math.min(8,Math.max(1,parseInt($('#dN',root).value)||1));
+     const f=Math.min(100,Math.max(2,parseInt($('#dF',root).value)||6));
+     const vals=[];for(let i=0;i<n;i++)vals.push(1+Math.floor(Math.random()*f));
+     $('#dOut',root).innerHTML=vals.map(v=>'<span>'+v+'</span>').join('');
+     $('#dSum',root).textContent=vals.reduce((a,b)=>a+b,0);
+     $('#dMx',root).textContent=Math.max(...vals)+' ／ '+Math.min(...vals);
+   };
+   const items=()=>$('#kT',root).value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+   $('#kGo',root).onclick=()=>{
+     const a=items();
+     if(!a.length){toast('候補を書いてください');return;}
+     const n=Math.min(a.length,Math.max(1,parseInt($('#kN',root).value)||1));
+     const sh=a.slice();
+     for(let i=sh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]];}
+     $('#kOut',root).textContent=sh.slice(0,n).join('、');
+   };
+   $('#kSh',root).onclick=()=>{
+     const a=items();if(!a.length){toast('候補を書いてください');return;}
+     for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+     $('#kOut',root).textContent=a.map((x,i)=>(i+1)+'. '+x).join('　');
+   };
+   $('#cGo',root).onclick=()=>{
+     const t=Math.random()<0.5;
+     $('#cF',root).textContent=t?'表':'裏';
+     $('#cM',root).textContent=t?'表が出ました':'裏が出ました';
+   };
+ }
+},
+/* ---- 14 世界書紡ぎ (WB Generator) ---- */
+{
+ id:'wbgen',icon:'書',name:'世界書紡ぎ',cat:'道具',tags:'world book 世界書 json ai プロンプト キャラクター 生成',
+ desc:'AI用の世界書(JSON)を生成する',
+ wide:true,
+ html:`
+  <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:stretch;">
+    <!-- 左側 (入力・設定) -->
+    <div style="flex: 3 1 360px; min-width: 0; display:flex; flex-direction:column;">
+      <div class="wb-drop" id="wbDrop" style="padding:16px">
+        <div style="font-family:var(--mincho);font-size:15px;color:var(--ai);font-weight:bold;margin-bottom:6px">テキストファイルから読み込む</div>
+        <div style="font-size:12px;color:#7d7566">ここに .txt / .md ファイルを落とすか、押して選んでください。</div>
+        <div class="note" style="margin-top:4px">※ファイル内に「<span class="mono" style="background:#eef2f6;padding:2px 4px;border-radius:3px">---</span>」がある場合、自動で分割して一括追加されます。</div>
+        <input type="file" id="wbFile" accept=".txt,.md" multiple style="display:none">
+      </div>
+
+      <details style="margin-top:10px;font-size:12px;background:var(--washi);padding:8px;border:1px solid var(--usu);border-radius:3px">
+        <summary style="cursor:pointer;color:var(--ai);font-weight:bold;outline:none;user-select:none">⚙️ キーワード抽出の型を調整する</summary>
+        <div style="margin-top:8px;border-top:1px dashed var(--usu);padding-top:8px">
+          <label class="note" style="display:block;margin-bottom:4px">ファイル読み込み時、この型に従って「〇〇」の部分をキーワードとして抽出します。</label>
+          <textarea id="wbRules" rows="4" class="mono" style="font-size:11px"></textarea>
+        </div>
+      </details>
+
+      <hr class="hr" style="margin:12px 0">
+      
+      <div class="fld" style="margin-bottom:8px"><label>条件と設定（Meta）</label></div>
+      <div class="g2" style="gap:8px">
+        <div class="fld" style="margin:0"><label class="note">発動条件ロジック</label>
+          <select id="wbLogic" style="padding:6px"><option value="_or_">OR (いずれかを含む)</option><option value="_and_">AND (すべてを含む)</option></select>
+        </div>
+        <div class="fld" style="margin:0"><label class="note">トリガーキーワード (カンマ区切り)</label>
+          <input type="text" id="wbKw" placeholder="例: アリス, Alice" style="padding:6px">
+        </div>
+      </div>
+      
+      <div class="fld" style="margin:8px 0"><label class="note">グループ (分類名)</label><input type="text" id="wbGroup" placeholder="例: キャラクター (空欄でも可)" style="padding:6px"></div>
+      
+      <div class="g2" style="border-bottom:1px dashed var(--usu);padding-bottom:8px;margin-bottom:10px;gap:8px">
+        <div class="fld" style="margin:0"><label class="note">トリガー領域 (Key Region)</label>
+          <select id="wbKeyReg" style="padding:6px">
+            <option value="1">1: システム</option><option value="2">2: ユーザー</option>
+            <option value="3">3: システム+ユーザー</option><option value="4">4: AI</option>
+            <option value="5">5: システム+AI</option><option value="6" selected>6: ユーザー+AI</option>
+            <option value="7">7: すべて</option>
+          </select>
+        </div>
+        <div class="fld" style="margin:0"><label class="note">挿入位置 (Value Region)</label>
+          <select id="wbValReg" style="padding:6px">
+            <option value="1" selected>1: プロンプト</option><option value="2">2: 前置詞</option>
+            <option value="3">3: プロンプト+前置詞</option><option value="4">4: 後置詞</option>
+            <option value="5">5: プロンプト+後置詞</option><option value="6">6: 前置詞+後置詞</option>
+            <option value="7">7: すべて</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="calc-keys" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+        <div class="fld" style="margin:0"><label class="note">順序(Sort)</label><input type="number" id="wbSort" value="0" style="padding:6px"></div>
+        <div class="fld" style="margin:0"><label class="note">深度(Depth)</label><input type="number" id="wbDepth" value="0" min="0" max="20" style="padding:6px"></div>
+        <div class="fld" style="margin:0"><label class="note">確率(%)</label><input type="number" id="wbProb" value="100" min="1" max="100" style="padding:6px"></div>
+        <div class="fld" style="margin:0;display:flex;align-items:flex-end">
+          <label class="chip" style="width:100%;justify-content:center;height:31px;border-color:var(--usu);font-size:12px"><input type="checkbox" id="wbEnable" checked> 有効</label>
+        </div>
+      </div>
+
+      <div class="fld" style="margin-bottom:8px;flex:1;display:flex;flex-direction:column;"><label>世界書の内容 (Value)</label>
+        <textarea id="wbValText" style="flex:1;min-height:100px" placeholder="ここに世界書のテキスト内容を貼り付けてください。&#10;改行を含んだまま貼り付けて問題ありません。"></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button class="btn sm" id="wbClear">入力を白紙に戻す</button>
+        <button class="btn sm pri" id="wbAdd" disabled>帳面に記す（追加）</button>
+      </div>
+    </div>
+
+    <!-- 右側 (リスト・出力) -->
+    <div style="flex: 2 1 240px; min-width: 0; display:flex; flex-direction:column; background:rgba(176,141,87,.05); border-radius:4px; padding:12px; border:1px solid var(--usu);">
+      <div class="fld" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <label style="margin:0">保存済みのエントリ <span style="font-weight:normal;color:#7d7566;font-size:11px" id="wbCount">（0件）</span></label>
+        <button class="btn sm" id="wbClearAll" style="color:var(--shu);border-color:#f5dfdc;display:none;padding:2px 8px;font-size:11px">全削除</button>
+      </div>
+      
+      <div class="wb-list" id="wbList" style="flex:1 1 120px; max-height:none; overflow-y:auto; margin-bottom:12px; border-color:var(--usu); background:#fff">
+        <div class="empty" style="padding:30px 0;font-size:12px" id="wbEmpty">— まだありません —</div>
+      </div>
+      
+      <div class="fld" style="margin-bottom:6px"><label>出力 (JSON)</label></div>
+      <div class="wb-preview custom-scrollbar" id="wbPreview" style="height:180px; flex:none; font-size:11px; padding:8px;"></div>
+      <div class="row" style="margin-top:10px;justify-content:flex-end">
+        <button class="btn sm pri" id="wbCopy">内容を写す (Copy)</button>
+        <button class="btn sm acc" id="wbDl">書き出す (DL)</button>
+      </div>
+    </div>
+  </div>
+ `,
+ init(root){
+   // --- 状態管理 ---
+   const KEY = 'wadougu_wbgen_entries';
+   let entries = store.get(KEY, []);
+   let editingIndex = null;
+   let extractionRules = store.get(KEY + '_rules', "Name: 〇〇\nNPC: 〇〇\n名前：〇〇\nキャラクター『〇〇』\n『〇〇』\n## 〇〇（");
+   
+   const saveState = () => store.set(KEY, entries);
+
+   // --- DOM要素取得 ---
+   const eDrop = $('#wbDrop', root);
+   const eFile = $('#wbFile', root);
+   const eRules = $('#wbRules', root);
+   
+   const eLogic = $('#wbLogic', root);
+   const eKw = $('#wbKw', root);
+   const eGroup = $('#wbGroup', root);
+   const eKeyReg = $('#wbKeyReg', root);
+   const eValReg = $('#wbValReg', root);
+   const eSort = $('#wbSort', root);
+   const eDepth = $('#wbDepth', root);
+   const eProb = $('#wbProb', root);
+   const eEnable = $('#wbEnable', root);
+   
+   const eValText = $('#wbValText', root);
+   const eClear = $('#wbClear', root);
+   const eAdd = $('#wbAdd', root);
+   
+   const eList = $('#wbList', root);
+   const eEmpty = $('#wbEmpty', root);
+   const eCount = $('#wbCount', root);
+   const eClearAll = $('#wbClearAll', root);
+   const ePreview = $('#wbPreview', root);
+   const eCopy = $('#wbCopy', root);
+   const eDl = $('#wbDl', root);
+
+   eRules.value = extractionRules;
+
+   // --- ユーティリティ ---
+   // 現在の入力状態からKey文字列を生成
+   const generateKeyString = (logic, kws) => {
+     const defaultKey = `${logic}未設定`;
+     if (!kws.trim()) return defaultKey;
+     const formattedKws = kws.split(/[,、]/).map(k => k.trim()).filter(k => k);
+     if (formattedKws.length === 0) return defaultKey;
+     return `${logic}${formattedKws.join('@wb@')}`;
+   };
+
+   // 現在の入力状態からオブジェクトを生成
+   const createEntryFromForm = () => {
+     return {
+       key: generateKeyString(eLogic.value, eKw.value),
+       value: eValText.value,
+       group: eGroup.value,
+       key_region: Number(eKeyReg.value),
+       value_region: Number(eValReg.value),
+       sort: Number(eSort.value),
+       depth: Number(eDepth.value),
+       probability: Number(eProb.value),
+       match_type: 2, // 固定値
+       enable: eEnable.checked
+     };
+   };
+
+   // 抽出ロジック
+   const extractKeyword = (text) => {
+     const userPatterns = eRules.value.split('\n')
+       .map(rule => rule.trim())
+       .filter(rule => rule.includes('〇〇'))
+       .map(rule => {
+           const parts = rule.split('〇〇');
+           const escapedParts = parts.map(p => {
+               let esc = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+               return esc.replace(/[ \t\u3000]+/g, '\\s*'); 
+           });
+           let regexStr = "";
+           for (let i = 0; i < escapedParts.length - 1; i++) {
+               if (i === escapedParts.length - 2 && escapedParts[i+1] === "") {
+                   regexStr += escapedParts[i] + '([^\\n\\r]+)';
+               } else {
+                   regexStr += escapedParts[i] + '(.+?)';
+               }
+           }
+           regexStr += escapedParts[escapedParts.length - 1];
+           return new RegExp(regexStr);
+       });
+
+     const builtinPatterns = [
+         /キャラクター[『「](.+?)[』」]/,
+         /あなたは[、\s]*.*?キャラクター[『「](.+?)[』」]です/,
+         /『(.+?)』です/,
+         /名前[：:\s]+([^\n\r]+)/,
+         /あなたは[「『](.+?)[」』]/
+     ];
+
+     const allPatterns = [...userPatterns, ...builtinPatterns];
+
+     for (let pattern of allPatterns) {
+         const match = text.match(pattern);
+         if (match && match[1]) {
+             return match[1].trim();
+         }
+     }
+     return "";
+   };
+
+   // --- 描画処理 ---
+   const renderList = () => {
+     eList.innerHTML = '';
+     if (entries.length === 0) {
+       eList.appendChild(eEmpty);
+       eEmpty.style.display = 'block';
+       eCount.textContent = '（0件）';
+       eClearAll.style.display = 'none';
+     } else {
+       eEmpty.style.display = 'none';
+       eCount.textContent = `（${entries.length}件）`;
+       eClearAll.style.display = 'block';
+       entries.forEach((entry, i) => {
+         const div = document.createElement('div');
+         div.className = 'wb-item' + (editingIndex === i ? ' active' : '');
+         
+         const info = document.createElement('div');
+         info.style.flex = '1';
+         info.style.minWidth = '0';
+         info.style.paddingRight = '12px';
+         
+         const title = document.createElement('div');
+         title.style.fontWeight = 'bold';
+         title.style.color = 'var(--ai)';
+         title.style.whiteSpace = 'nowrap';
+         title.style.overflow = 'hidden';
+         title.style.textOverflow = 'ellipsis';
+         title.textContent = entry.key;
+         
+         const sub = document.createElement('div');
+         sub.style.fontSize = '11px';
+         sub.style.color = '#8d8677';
+         sub.style.whiteSpace = 'nowrap';
+         sub.style.overflow = 'hidden';
+         sub.style.textOverflow = 'ellipsis';
+         sub.textContent = `${entry.group ? `[${entry.group}] ` : ''}${entry.value.substring(0, 30)}...`;
+         
+         info.appendChild(title);
+         info.appendChild(sub);
+         
+         const btns = document.createElement('div');
+         btns.className = 'row';
+         btns.style.flexWrap = 'nowrap';
+         
+         const btnEdit = document.createElement('button');
+         btnEdit.className = 'btn sm';
+         btnEdit.textContent = '編';
+         btnEdit.title = '編集';
+         btnEdit.onclick = () => editEntry(i);
+         
+         const btnDel = document.createElement('button');
+         btnDel.className = 'btn sm';
+         btnDel.style.color = 'var(--shu)';
+         btnDel.style.borderColor = '#f5dfdc';
+         btnDel.textContent = '×';
+         btnDel.title = '削除';
+         btnDel.onclick = () => deleteEntry(i);
+         
+         btns.appendChild(btnEdit);
+         btns.appendChild(btnDel);
+         
+         div.appendChild(info);
+         div.appendChild(btns);
+         eList.appendChild(div);
+       });
+     }
+     renderPreview();
+     updateAddBtnState();
+   };
+
+   const generateJSONString = () => {
+     const hasInput = (eKw.value.trim() !== '' || eValText.value.trim() !== '');
+     let currentEntry = null;
+     
+     if (hasInput) {
+       currentEntry = createEntryFromForm();
+     }
+
+     const allEntries = [...entries];
+     if (currentEntry) {
+         if (editingIndex !== null) {
+             allEntries[editingIndex] = currentEntry;
+         } else {
+             allEntries.push(currentEntry);
+         }
+     }
+
+     const finalJson = {
+         "_comment": [
+             "世界书模板使用说明：",
+             "key为触发关键词，前面使用_and_为与（即同时命中后述关键词可触发世界书），_or_为或（即命中任意后续关键词可触发世界书），关键词之间用@wb@连接",
+             "Value代表世界书的内容，请在此写入世界书",
+             "group为分类，默认为空，同一group值在导入后将进入同一分类中",
+             "key_region代表代表触发区域，1为系统，2为用户，3为系统+用户，4为AI，5为系统+AI，6为用户+AI，7为系统+用户+AI",
+             "value_region代表影响范围，1为提示词，2为前置词，3为提示词+前置词, 4为后置词，5为提示词+後置詞，6为前置詞+後置詞，7为提示詞+前置詞+後置詞",
+             "sort代表插入顺序",
+             "Depth代表扫描深度，取值范围为0-20",
+             "probability代表触发概率，取值范围为1-100",
+             "match_type代表关键词格式，2为选项，3为正则，默认为2",
+             "enable代表是否开启世界书，true为开启，false为关闭",
+             "下述模板可复制后多次使用，支持在1个json中导入多个世界书"
+         ],
+         "world_book": allEntries
+     };
+     
+     return JSON.stringify(finalJson, null, 2);
+   };
+
+   const renderPreview = () => {
+     let str = generateJSONString();
+     // HTMLエスケープ（タグなどがHTMLとして解釈されて表示が崩れるのを防ぐ）
+     str = str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+     // highlight \n
+     str = str.replace(/\\n/g, '<span class="wb-preview-hl font-bold">\\n</span>');
+     // highlight keys
+     str = str.replace(/&quot;(key|value|group|key_region|value_region|sort|depth|probability|match_type|enable)&quot;:/g, '<span style="color:#e6b422">"$1"</span>:');
+     ePreview.innerHTML = str;
+   };
+
+   // --- 操作ロジック ---
+   const updateAddBtnState = () => {
+     const hasContent = eKw.value.trim() !== '' || eValText.value.trim() !== '';
+     eAdd.disabled = !hasContent;
+     if (editingIndex !== null) {
+       eAdd.textContent = '帳面を更新する（上書き）';
+       eAdd.classList.add('acc');
+       eAdd.classList.remove('pri');
+     } else {
+       eAdd.textContent = '帳面に記す（リストに追加）';
+       eAdd.classList.add('pri');
+       eAdd.classList.remove('acc');
+     }
+     renderPreview();
+   };
+
+   const clearForm = () => {
+     eKw.value = '';
+     eValText.value = '';
+     editingIndex = null;
+     eClear.dataset.confirm = '0';
+     eClear.textContent = '入力を白紙に戻す';
+     eClear.style.background = '';
+     eClear.style.color = '';
+     updateAddBtnState();
+     renderList();
+   };
+
+   const editEntry = (index) => {
+     const entry = entries[index];
+     
+     let logic = '_or_';
+     let kws = '';
+     if (entry.key.startsWith('_and_')) {
+         logic = '_and_';
+         kws = entry.key.substring(5);
+     } else if (entry.key.startsWith('_or_')) {
+         logic = '_or_';
+         kws = entry.key.substring(4);
+     } else {
+         kws = entry.key;
+     }
+     
+     if (kws === '未設定') kws = '';
+     else kws = kws.split('@wb@').join(', ');
+
+     eLogic.value = logic;
+     eKw.value = kws;
+     eGroup.value = entry.group;
+     eKeyReg.value = entry.key_region;
+     eValReg.value = entry.value_region;
+     eSort.value = entry.sort;
+     eDepth.value = entry.depth;
+     eProb.value = entry.probability;
+     eEnable.checked = entry.enable;
+     eValText.value = entry.value;
+     
+     editingIndex = index;
+     updateAddBtnState();
+     renderList();
+   };
+
+   const deleteEntry = (index) => {
+     entries.splice(index, 1);
+     saveState();
+     if (editingIndex === index) {
+         clearForm();
+     } else if (editingIndex !== null && editingIndex > index) {
+         editingIndex--;
+     }
+     renderList();
+     toast('エントリを削除しました');
+   };
+
+   const processFiles = async (filesArray) => {
+     if (filesArray.length === 0) return;
+
+     if (filesArray.length === 1) {
+         const file = filesArray[0];
+         const text = await new Promise((resolve) => {
+             const reader = new FileReader();
+             reader.onload = (event) => resolve(event.target.result);
+             reader.readAsText(file);
+         });
+
+         const sections = text.split(/^[ \t]*---[ \t]*$/m).map(s => s.trim()).filter(s => s);
+
+         if (sections.length > 1) {
+             const newEntries = [];
+             for (const sectionText of sections) {
+                 if (sectionText.split('\n').every(line => line.trim().startsWith('#') || line.trim() === '')) continue;
+
+                 const extKw = extractKeyword(sectionText);
+                 const dKey = `${eLogic.value}未設定`;
+                 const fKws = extKw ? extKw.split(/[,、]/).map(k => k.trim()).filter(k => k) : [];
+                 const fKey = fKws.length > 0 ? `${eLogic.value}${fKws.join('@wb@')}` : dKey;
+
+                 newEntries.push({
+                     key: fKey, value: sectionText, group: eGroup.value,
+                     key_region: Number(eKeyReg.value), value_region: Number(eValReg.value),
+                     sort: Number(eSort.value), depth: Number(eDepth.value),
+                     probability: Number(eProb.value), match_type: 2, enable: eEnable.checked
+                 });
+             }
+             entries = [...entries, ...newEntries];
+             saveState();
+             toast(`${newEntries.length}件のデータを分割して追加しました`);
+         } else {
+             eValText.value = text;
+             const keyword = extractKeyword(text);
+             if (keyword) {
+                 eKw.value = keyword;
+             } else {
+                 const nameKw = file.name.replace(/\.[^/.]+$/, "");
+                 if (!nameKw.startsWith("gemini-code")) eKw.value = nameKw;
+             }
+         }
+     } else {
+         const newEntries = [];
+         for (const file of filesArray) {
+             const text = await new Promise((resolve) => {
+                 const reader = new FileReader();
+                 reader.onload = (event) => resolve(event.target.result);
+                 reader.readAsText(file);
+             });
+             const sections = text.split(/^[ \t]*---[ \t]*$/m).map(s => s.trim()).filter(s => s);
+             for (const sectionText of sections) {
+                 if (sectionText.split('\n').every(line => line.trim().startsWith('#') || line.trim() === '')) continue;
+                 const extKw = extractKeyword(sectionText);
+                 let finKws = extKw;
+                 if (!finKws && sections.length === 1) {
+                     const nameKw = file.name.replace(/\.[^/.]+$/, "");
+                     if (!nameKw.startsWith("gemini-code")) finKws = nameKw;
+                 }
+                 const dKey = `${eLogic.value}未設定`;
+                 const fKws = finKws ? finKws.split(/[,、]/).map(k => k.trim()).filter(k => k) : [];
+                 const fKey = fKws.length > 0 ? `${eLogic.value}${fKws.join('@wb@')}` : dKey;
+
+                 newEntries.push({
+                     key: fKey, value: sectionText, group: eGroup.value,
+                     key_region: Number(eKeyReg.value), value_region: Number(eValReg.value),
+                     sort: Number(eSort.value), depth: Number(eDepth.value),
+                     probability: Number(eProb.value), match_type: 2, enable: eEnable.checked
+                 });
+             }
+         }
+         entries = [...entries, ...newEntries];
+         saveState();
+         toast(`複数ファイルから ${newEntries.length}件 追加しました`);
+     }
+     renderList();
+     updateAddBtnState();
+   };
+
+   // --- イベントリスナー ---
+   [eKw, eValText, eLogic, eGroup, eKeyReg, eValReg, eSort, eDepth, eProb, eEnable].forEach(el => {
+     el.addEventListener('input', updateAddBtnState);
+     el.addEventListener('change', updateAddBtnState);
+   });
+
+   eRules.addEventListener('input', () => { 
+       extractionRules = eRules.value; 
+       store.set(KEY + '_rules', extractionRules);
+   });
+
+   let clearFormTimer;
+   eClear.onclick = () => {
+     if (!eKw.value.trim() && !eValText.value.trim()) {
+       clearForm();
+       return;
+     }
+     if (eClear.dataset.confirm === '1') {
+       clearForm();
+       toast('入力をクリアしました');
+     } else {
+       eClear.dataset.confirm = '1';
+       eClear.textContent = 'もう一度押してクリア';
+       eClear.style.background = 'var(--shu)';
+       eClear.style.color = '#fff';
+       clearTimeout(clearFormTimer);
+       clearFormTimer = setTimeout(() => {
+         eClear.dataset.confirm = '0';
+         eClear.textContent = '入力を白紙に戻す';
+         eClear.style.background = '';
+         eClear.style.color = '';
+       }, 3000);
+     }
+   };
+
+   let clearAllTimer;
+   eClearAll.onclick = () => {
+     if (entries.length === 0) return;
+     if (eClearAll.dataset.confirm === '1') {
+       entries = [];
+       saveState();
+       clearForm();
+       eClearAll.dataset.confirm = '0';
+       eClearAll.textContent = '全削除';
+       eClearAll.style.background = '';
+       eClearAll.style.color = 'var(--shu)';
+       toast('すべてのエントリを削除しました');
+     } else {
+       eClearAll.dataset.confirm = '1';
+       eClearAll.textContent = '押して確定';
+       eClearAll.style.background = 'var(--shu)';
+       eClearAll.style.color = '#fff';
+       clearTimeout(clearAllTimer);
+       clearAllTimer = setTimeout(() => {
+         eClearAll.dataset.confirm = '0';
+         eClearAll.textContent = '全削除';
+         eClearAll.style.background = '';
+         eClearAll.style.color = 'var(--shu)';
+       }, 3000);
+     }
+   };
+
+   eAdd.onclick = () => {
+     if (!eKw.value.trim() && !eValText.value.trim()) return;
+     const entry = createEntryFromForm();
+     if (editingIndex !== null) {
+       entries[editingIndex] = entry;
+       toast('帳面を更新しました');
+     } else {
+       entries.push(entry);
+       toast('帳面に追加しました');
+     }
+     saveState();
+     eKw.value = '';
+     eValText.value = '';
+     editingIndex = null;
+     renderList();
+   };
+
+   eCopy.onclick = () => {
+     const jsonText = generateJSONString();
+     copyText(jsonText);
+   };
+
+   eDl.onclick = () => {
+     const jsonText = generateJSONString();
+     try {
+         const blob = new Blob([jsonText], { type: 'application/json' });
+         
+         // MS IE/Edge用 (古い環境への配慮)
+         if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+             window.navigator.msSaveOrOpenBlob(blob, 'world_book_entry.json');
+             toast('書き出しました');
+             return;
+         }
+
+         const url = URL.createObjectURL(blob);
+         const a = document.createElement('a');
+         a.href = url;
+         a.download = 'world_book_entry.json';
+         
+         // DOMに追加してからクリック (Firefox等での動作安定化)
+         a.style.display = 'none';
+         document.body.appendChild(a);
+         a.click();
+         
+         // 少し待ってからクリーンアップ
+         setTimeout(() => {
+             document.body.removeChild(a);
+             URL.revokeObjectURL(url);
+         }, 100);
+         
+         toast('書き出しました');
+     } catch (err) {
+         console.warn("Download blocked by environment:", err);
+         // ダウンロードが完全に制限されている環境への最終フォールバック
+         copyText(jsonText);
+         toast('制限環境のため、内容を写しました');
+     }
+   };
+
+   // ドラッグ＆ドロップとファイル選択
+   eDrop.onclick = () => eFile.click();
+   eDrop.ondragover = (e) => { e.preventDefault(); eDrop.classList.add('dragover'); };
+   eDrop.ondragleave = (e) => { e.preventDefault(); eDrop.classList.remove('dragover'); };
+   eDrop.ondrop = async (e) => {
+     e.preventDefault();
+     eDrop.classList.remove('dragover');
+     const files = Array.from(e.dataTransfer.files).filter(f => f.name.toLowerCase().endsWith('.txt') || f.name.toLowerCase().endsWith('.md'));
+     await processFiles(files);
+   };
+   eFile.onchange = async (e) => {
+     const files = Array.from(e.target.files);
+     await processFiles(files);
+     e.target.value = ''; // reset
+   };
+
+   // 初期描画
+   renderList();
+ }
+},
+/* ---- 15 行頭の字下げ ---- */
+{
+ id:'indent',icon:'揃',name:'行頭の字下げ',cat:'文字',tags:'空白 インデント 行頭 挿入 スペース タブ',
+ desc:'各行の先頭に空白を挿入する',
+ wide:true,
+ html:`
+  <div class="g2" style="align-items:flex-end">
+    <div class="fld" style="margin:0"><label>挿入する文字</label>
+      <select id="inChar"><option value="space">半角スペース</option><option value="full">全角スペース</option><option value="tab">タブ (\\t)</option></select>
+    </div>
+    <div class="fld" style="margin:0"><label>文字数</label>
+      <input type="number" id="inNum" value="2" min="1" max="50">
+    </div>
+  </div>
+  <div class="fld" style="margin-top:10px">
+    <label class="chip"><input type="checkbox" id="inSkip" checked> 空行を無視する</label>
+  </div>
+  <div class="g2" style="margin-top:10px">
+    <div>
+      <div class="kv" style="padding:0;border:none;margin-bottom:4px"><span class="note" style="margin:0">元の文章</span><span class="note" style="margin:0" id="inLines">0 行</span></div>
+      <textarea id="inSrc" rows="7" placeholder="ここに文章を書き入れてください"></textarea>
+    </div>
+    <div>
+      <div class="kv" style="padding:0;border:none;margin-bottom:4px"><span class="note" style="margin:0">結果</span></div>
+      <textarea id="inRes" rows="7" readonly style="background:var(--kinari)"></textarea>
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end">
+    <button class="btn sm" id="inClear">白紙に戻す</button>
+    <button class="btn sm pri" id="inCopy">結果を写す</button>
+  </div>`,
+ init(root){
+   const src = $('#inSrc', root), res = $('#inRes', root);
+   const char = $('#inChar', root), num = $('#inNum', root), skip = $('#inSkip', root);
+   const linesLabel = $('#inLines', root);
+
+   const proc = () => {
+     const text = src.value;
+     const lines = text === '' ? [] : text.split('\n');
+     linesLabel.textContent = lines.length + ' 行';
+     if(text === ''){ res.value = ''; return; }
+     
+     const type = char.value, c = parseInt(num.value)||0;
+     let prefix = '';
+     if(type === 'space') prefix = ' '.repeat(c);
+     else if(type === 'full') prefix = '　'.repeat(c);
+     else if(type === 'tab') prefix = '\t'.repeat(c);
+
+     res.value = lines.map(l => (skip.checked && l.trim()==='') ? l : prefix + l).join('\n');
+   };
+
+   src.addEventListener('input', proc);
+   char.addEventListener('change', proc);
+   num.addEventListener('input', proc);
+   skip.addEventListener('change', proc);
+
+   src.addEventListener('scroll', () => { res.scrollTop = src.scrollTop; res.scrollLeft = src.scrollLeft; });
+   res.addEventListener('scroll', () => { src.scrollTop = res.scrollTop; src.scrollLeft = res.scrollLeft; });
+
+   $('#inClear', root).onclick = () => { src.value = ''; proc(); src.focus(); };
+   $('#inCopy', root).onclick = () => { if(res.value) copyText(res.value); };
+   
+   proc();
+ }
+},
+/* ---- 16 原稿の掃除 ---- */
+{
+ id:'cleaner',icon:'掃',name:'原稿の掃除',cat:'文字',tags:'テキスト 削除 引用 タグ 文字数 整形 掃除',
+ desc:'不要なタグや記号を一括で消す',
+ wide:true,
+ html:`
+  <div class="wb-drop" id="clDrop">
+    <div style="font-family:var(--mincho);font-size:16px;color:var(--ai);font-weight:bold;margin-bottom:8px">原稿ファイル (.txt) を読み込む</div>
+    <div style="font-size:13px;color:#7d7566">ここにファイルを落とすか、押して選んでください。</div>
+    <input type="file" id="clFile" accept=".txt,text/plain" multiple style="display:none">
+  </div>
+  <div class="out" style="margin-top:14px">
+    <div class="fld" style="margin-bottom:8px"><label>取り除く対象</label></div>
+    <div class="row">
+      <label class="chip"><input type="checkbox" id="clCite" checked> 引用タグ（例: ［cite:2］）</label>
+      <label class="chip"><input type="checkbox" id="clLimit" checked> 文字数目安（例: （目安：100文字））</label>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px;justify-content:space-between">
+    <button class="btn sm" id="clAdd">＋ 新規テキスト追加</button>
+    <div class="row">
+      <button class="btn sm" id="clClearAll">すべて消す</button>
+      <button class="btn sm pri" id="clRun">✨ すべて掃除する</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end">
+    <button class="btn sm acc" id="clCopyAll">すべて繋げて写す</button>
+    <button class="btn sm" id="clDlAll" style="border-color:var(--matsu);color:var(--matsu)">すべて書き出す</button>
+  </div>
+  <div id="clList" style="margin-top:16px;display:flex;flex-direction:column;gap:12px"></div>
+ `,
+ init(root){
+   const list = $('#clList', root);
+   let unitCount = 0;
+
+   const createUnit = (name, text) => {
+     unitCount++;
+     const div = document.createElement('div');
+     div.className = 'out cl-unit';
+     div.style.background = '#fff';
+     div.style.borderLeft = 'none';
+     div.style.padding = '12px';
+     div.innerHTML = `
+       <div class="row" style="justify-content:space-between;margin-bottom:8px">
+         <input type="text" class="cl-name" value="\${name}" style="flex:1;max-width:200px;font-weight:bold;padding:4px 8px;border:1px solid var(--usu);border-radius:3px;font-family:inherit;font-size:14px">
+         <div class="row">
+           <button class="btn sm cl-copy">写す</button>
+           <button class="btn sm cl-del" style="color:var(--shu);border-color:#f5dfdc">✕</button>
+         </div>
+       </div>
+       <div class="g2">
+         <div>
+           <div class="note" style="margin:0 0 4px">元の文章</div>
+           <textarea class="cl-in" rows="4" style="width:100%"></textarea>
+         </div>
+         <div>
+           <div class="note" style="margin:0 0 4px">結果</div>
+           <textarea class="cl-out" rows="4" readonly style="width:100%;background:var(--kinari)"></textarea>
+         </div>
+       </div>
+     `;
+     $('.cl-in', div).value = text;
+     
+     $('.cl-copy', div).onclick = () => {
+       const res = $('.cl-out', div).value;
+       if(res) copyText(res); else toast('結果がありません');
+     };
+     $('.cl-del', div).onclick = () => div.remove();
+     
+     const src = $('.cl-in', div), res = $('.cl-out', div);
+     src.addEventListener('scroll', () => { res.scrollTop = src.scrollTop; res.scrollLeft = src.scrollLeft; });
+     res.addEventListener('scroll', () => { src.scrollTop = res.scrollTop; src.scrollLeft = res.scrollLeft; });
+
+     return div;
+   };
+
+   const addEmpty = () => {
+     list.insertBefore(createUnit('新規テキスト' + (unitCount+1) + '.txt', ''), list.firstChild);
+   };
+   
+   addEmpty();
+
+   $('#clAdd', root).onclick = addEmpty;
+   
+   $('#clClearAll', root).onclick = () => {
+     if(confirm('すべて消去しますか？')){
+       list.innerHTML = '';
+       unitCount = 0;
+       addEmpty();
+     }
+   };
+
+   $('#clRun', root).onclick = () => {
+     const doCite = $('#clCite', root).checked;
+     const doLimit = $('#clLimit', root).checked;
+     const units = $$('.cl-unit', root);
+     if(units.length === 0){ toast('処理するテキストがありません'); return; }
+     if(!doCite && !doLimit){ toast('取り除く対象を選んでください'); return; }
+
+     let cnt = 0;
+     units.forEach(u => {
+       const inVal = $('.cl-in', u).value;
+       if(!inVal.trim()) return;
+       let out = inVal;
+       if(doCite) out = out.replace(/[\[［][cC][iI][tT][eE][:：\s].*?[\]］]/g, '');
+       if(doLimit) out = out.replace(/[（\(](?:目安|最大)[:：\s]*\d+(?:[〜~\-ー]\d+)?文字[）\)]/g, '');
+       $('.cl-out', u).value = out;
+       cnt++;
+     });
+     toast(cnt>0 ? cnt+'件のテキストを掃除しました' : '処理するテキストがありません');
+   };
+
+   $('#clCopyAll', root).onclick = () => {
+     const arr = [];
+     $$('.cl-unit', root).forEach(u => {
+       const txt = $('.cl-out', u).value.trim();
+       if(txt) arr.push(txt);
+     });
+     if(arr.length === 0) { toast('コピーする結果がありません'); return; }
+     copyText(arr.join('\n\n\n'));
+   };
+
+   $('#clDlAll', root).onclick = () => {
+     let cnt = 0;
+     $$('.cl-unit', root).forEach(u => {
+       const out = $('.cl-out', u).value;
+       if(!out.trim()) return;
+       let fname = $('.cl-name', u).value.trim() || '無題のテキスト';
+       if(fname.toLowerCase().endsWith('.txt')) fname = fname.replace(/\.txt$/i, '_掃除済.txt');
+       else fname += '_掃除済.txt';
+       
+       const blob = new Blob([out], {type: 'text/plain;charset=utf-8'});
+       const url = URL.createObjectURL(blob);
+       const a = document.createElement('a');
+       a.href = url; a.download = fname;
+       document.body.appendChild(a); a.click(); document.body.removeChild(a);
+       URL.revokeObjectURL(url);
+       cnt++;
+     });
+     toast(cnt>0 ? cnt+'件のファイルを書き出しました' : '書き出す結果がありません');
+   };
+
+   const eDrop = $('#clDrop', root), eFile = $('#clFile', root);
+   eDrop.onclick = () => eFile.click();
+   eDrop.ondragover = e => { e.preventDefault(); eDrop.classList.add('dragover'); };
+   eDrop.ondragleave = e => { e.preventDefault(); eDrop.classList.remove('dragover'); };
+   
+   const processFiles = async (files) => {
+     const valid = Array.from(files).filter(f => f.name.toLowerCase().endsWith('.txt'));
+     if(valid.length === 0){ toast('テキストファイル(.txt)を選んでください'); return; }
+     
+     const units = $$('.cl-unit', root);
+     if(units.length === 1 && !$('.cl-in', units[0]).value.trim()) units[0].remove();
+
+     for(const f of valid){
+       const text = await new Promise(res => {
+         const r = new FileReader();
+         r.onload = e => res(e.target.result);
+         r.readAsText(f, 'UTF-8');
+       });
+       list.appendChild(createUnit(f.name, text));
+     }
+     toast(valid.length + '件のファイルを読み込みました');
+   };
+
+   eDrop.ondrop = e => {
+     e.preventDefault(); eDrop.classList.remove('dragover');
+     processFiles(e.dataTransfer.files);
+   };
+   eFile.onchange = e => {
+     processFiles(e.target.files);
+     e.target.value = '';
+   };
+ }
+},
+/* ---- 使い方（隠し） ---- */
+{
+ id:'help',icon:'案',name:'この道具箱の使い方',cat:'',hidden:true,tags:'',
+ desc:'はじめての方へ',
+ html:`
+  <div class="out" style="border-left-color:var(--ai)">
+    <div class="big" style="font-size:19px">十六の道具を、ひとつの箱に。</div>
+    <p style="font-size:13.5px;margin:8px 0 0">狭い画面でも使いやすいように、道具はすべて<strong>ポップアップ（襖）</strong>の中で開きます。</p>
+  </div>
+  <hr class="hr">
+  <div class="out">
+    <div class="kv"><span>① 探す</span><span style="font-size:14px">上の窓に言葉を入れる</span></div>
+    <div class="kv"><span>② 選ぶ</span><span style="font-size:14px">札（カード）を押す</span></div>
+    <div class="kv"><span>③ 使う</span><span style="font-size:14px">開いた窓の中で操作</span></div>
+    <div class="kv"><span>④ 閉じる</span><span style="font-size:14px">［閉］か Esc、外側を押す</span></div>
+  </div>
+  <hr class="hr">
+  <div class="fld"><label>覚えておくと便利</label></div>
+  <ul style="font-size:13.5px;padding-left:1.2em;margin:0;color:#5c5648">
+    <li>札の上の帯（文字・計算・暦と時…）で種類ごとに絞り込めます。</li>
+    <li>道具の中にも小さな切り替え（例：暦の計算＝５種）があります。</li>
+    <li>数値や色コードは、押すだけで写せるものが多くあります。</li>
+    <li>覚書帖の内容だけは、この端末に保存されます。</li>
+    <li>すべての処理は端末内で完結し、通信は行いません。</li>
+  </ul>`,
+ init(){}
+}
+];
+
+/* */
+/* ============ 一覧の描画 ============ */
+const CATS=[
+  {k:'',n:'すべて'},{k:'文字',n:'文字・言葉'},{k:'計算',n:'計算'},
+  {k:'暦時',n:'暦と時'},{k:'意匠',n:'色と意匠'},{k:'道具',n:'小道具'},{k:'遊び',n:'遊び'}
+];
+let curCat='',curQ='';
+const grid=$('#grid'),tabsEl=$('#tabs');
+CATS.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.textContent=c.n;b.dataset.cat=c.k;
+  if(i===0)b.classList.add('on');
+  b.onclick=()=>{
+    $$('#tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');curCat=c.k;draw();
+  };
+  tabsEl.appendChild(b);
+});
+function draw(){
+  grid.innerHTML='';
+  const list=TOOLS.filter(t=>!t.hidden)
+    .filter(t=>!curCat||t.cat===curCat)
+    .filter(t=>{
+      if(!curQ)return true;
+      const q=curQ.toLowerCase();
+      return (t.name+t.desc+t.tags+t.cat).toLowerCase().includes(q);
+    });
+  list.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='card';b.type='button';
+    b.innerHTML='<span class="han">'+t.icon+'</span><h3>'+t.name+'</h3><p>'+t.desc+'</p>';
+    b.onclick=()=>open(t.id);
+    grid.appendChild(b);
+  });
+  $('#empty').style.display=list.length?'none':'block';
+}
+$('#search').addEventListener('input',e=>{curQ=e.target.value.trim();draw();});
+draw();
+
+/* ============ ポップアップ制御 ============ */
+const ov=$('#overlay'),pBody=$('#pBody');
+let active=null,lastFocus=null;
+function open(id){
+  const t=TOOLS.find(x=>x.id===id);if(!t)return;
+  if(active&&active.destroy)active.destroy();
+  lastFocus=document.activeElement;
+  $('.panel').style.maxWidth = t.wide ? '880px' : '620px';
+  $('#pIcon').textContent=t.icon;
+  $('#pTitle').textContent=t.name;
+  $('#pDesc').textContent=t.desc;
+  pBody.innerHTML=t.html;
+  pBody.scrollTop=0;
+  active=t;
+  ov.classList.add('open');
+  document.body.style.overflow='hidden';
+  try{if(t.init)t.init.call(t,pBody);}catch(e){console.error(e);toast('道具の準備に失敗しました');}
+}
+function close(){
+  if(!ov.classList.contains('open'))return;
+  if(active&&active.destroy)active.destroy();
+  active=null;
+  ov.classList.remove('open');
+  document.body.style.overflow='';
+  setTimeout(()=>{if(!ov.classList.contains('open'))pBody.innerHTML='';},300);
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$('#pClose').onclick=close;
+ov.addEventListener('mousedown',e=>{if(e.target===ov)close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+$('#helpBtn').onclick=()=>open('help');
+</script>
+</body>
+</html>
